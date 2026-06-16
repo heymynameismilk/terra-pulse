@@ -1,0 +1,100 @@
+import type { Layer } from "@deck.gl/core";
+
+export type LonLat = [number, number];
+
+export type Rgb = [number, number, number];
+
+export interface GeoEvent {
+  id: string;
+  coordinates: LonLat;
+  time: number;
+  value: number;
+  label: string;
+  properties: Record<string, unknown>;
+}
+
+export interface LegendBand {
+  from: number;
+  color: Rgb;
+  label: string;
+}
+
+export type ConnectionStatus = "idle" | "connecting" | "open" | "reconnecting" | "closed";
+
+export interface StatTrend {
+  points: number[];
+  labels?: string[];
+  unit?: string;
+  deltaLabel?: string;
+  direction?: "up" | "down" | "flat";
+}
+
+export interface StatDistribution {
+  bars: number[];
+  labels?: string[];
+  unit?: string;
+  activeIndex?: number;
+}
+
+export interface StatPanel {
+  id: string;
+  title: string;
+  value: string;
+  caption?: string;
+  eventId?: string;
+  tone?: "default" | "positive" | "warning" | "critical";
+  trend?: StatTrend;
+  distribution?: StatDistribution;
+}
+
+export interface StatsContext {
+  origin: LonLat | null;
+  sinceMs: number;
+  untilMs: number;
+}
+
+export interface LayerContext {
+  now: number;
+  selectedId: string | null;
+  freshWindowMs: number;
+  origin: LonLat | null;
+  onHover: (event: GeoEvent | null) => void;
+  onSelect: (event: GeoEvent) => void;
+}
+
+export interface ReplayContext {
+  playheadMs: number;
+  rippleWindowMs: number;
+  tsunamiWindowMs: number;
+}
+
+export interface BackfillParams {
+  signal?: AbortSignal;
+  sinceMs: number;
+  untilMs?: number;
+}
+
+export interface FeedHandlers {
+  onEvent: (event: GeoEvent) => void;
+  onStatus: (status: ConnectionStatus) => void;
+}
+
+export interface GeoDataset {
+  id: string;
+  title: string;
+  subtitle: string;
+  accent: string;
+  valueLabel: string;
+  formatValue: (value: number) => string;
+  classifyValue?: (value: number) => string;
+  legend: LegendBand[];
+  realtime: boolean;
+  loadBackfill: (params: BackfillParams) => Promise<GeoEvent[]>;
+  subscribe?: (handlers: FeedHandlers) => () => void;
+  buildLayers: (events: GeoEvent[], ctx: LayerContext) => Layer[];
+  buildStats: (events: GeoEvent[], ctx: StatsContext) => StatPanel[];
+  loadSelection?: (event: GeoEvent, signal?: AbortSignal) => Promise<unknown>;
+  buildSelectionLayers?: (selection: unknown, event: GeoEvent) => Layer[];
+  buildReplaySequence?: (main: GeoEvent, events: GeoEvent[]) => GeoEvent[];
+  buildReplayLayers?: (sequence: GeoEvent[], main: GeoEvent, ctx: ReplayContext) => Layer[];
+}
