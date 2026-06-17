@@ -107,7 +107,7 @@ export function MobilePanel({
           )}
 
           {tab === "summary" && (
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
               <Insights
                 dataset={dataset}
                 events={visible}
