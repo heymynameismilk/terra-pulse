@@ -1,2 +1,2 @@
-export { Globe } from "./ui/globe";
+export { Globe } from "./ui/globe-lazy";
 export { EventDetail } from "./ui/event-detail";
