@@ -65,7 +65,7 @@ export function RightSidebar({
       )}
       <aside
         className={cn(
-          "absolute z-50 flex flex-col border-line bg-surface/80 backdrop-blur-md transition-transform duration-200",
+          "absolute z-50 flex flex-col border-line bg-surface/80 backdrop-blur-md transition-transform duration-200 max-md:hidden",
           "inset-x-0 bottom-0 h-[80vh] rounded-t-2xl border-t",
           "md:inset-x-auto md:top-0 md:right-0 md:h-auto md:w-[360px] md:rounded-none md:border-t-0 md:border-l md:bg-surface/70",
           open

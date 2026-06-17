@@ -32,7 +32,7 @@ export function Sidebar({
       )}
       <aside
         className={cn(
-          "absolute bottom-0 left-0 top-0 z-50 w-[300px] max-w-[85vw] border-r border-line bg-surface/80 backdrop-blur-md transition-transform duration-200 md:bg-surface/70",
+          "absolute bottom-0 left-0 top-0 z-50 w-[300px] max-w-[85vw] border-r border-line bg-surface/80 backdrop-blur-md transition-transform duration-200 max-md:hidden md:bg-surface/70",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >

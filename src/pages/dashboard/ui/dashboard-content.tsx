@@ -163,7 +163,7 @@ export function DashboardContent({
         <button
           type="button"
           onClick={playSequence}
-          className="absolute bottom-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface/80 px-3 py-2 text-xs text-subtle backdrop-blur transition-all duration-200 hover:text-fg md:group-data-[left-open=true]/shell:left-[316px]"
+          className="absolute bottom-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface/80 px-3 py-2 text-xs text-subtle backdrop-blur transition-all duration-200 hover:text-fg max-md:hidden md:group-data-[left-open=true]/shell:left-[316px]"
         >
           <Play className="size-3.5" />
           Проиграть серию ({sequence.length})
@@ -173,7 +173,7 @@ export function DashboardContent({
       {!isMobile && selectedEvent && (
         <div
           className={cn(
-            "absolute bottom-4 right-4 z-10 max-h-[60vh] w-[340px] max-w-[calc(100%-2rem)] overflow-y-auto rounded-xl border border-line bg-surface/85 px-4 py-3 backdrop-blur-md transition-[right] duration-200",
+            "absolute bottom-4 right-4 z-10 max-h-[60vh] w-[340px] max-w-[calc(100%-2rem)] overflow-y-auto rounded-xl border border-line bg-surface/85 px-4 py-3 backdrop-blur-md transition-[right] duration-200 max-md:hidden",
             rightOpen && "md:right-[376px]",
           )}
         >
