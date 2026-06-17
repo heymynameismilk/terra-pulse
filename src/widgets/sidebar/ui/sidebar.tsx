@@ -1,5 +1,6 @@
 import { EventFilters } from "@/features/event-filters";
 import { LayersPanel } from "@/features/layers-panel";
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 import { CollapsibleSection, SidebarHandle } from "@/shared/ui";
 
@@ -18,12 +19,13 @@ export function Sidebar({
   setHiddenLayers,
   availableLayers,
 }: SidebarProps) {
+  const t = useT();
   return (
     <>
       {open && (
         <button
           type="button"
-          aria-label="Закрыть панель"
+          aria-label={t.sidebar.closePanel}
           className="fixed inset-0 z-40 bg-black/50 md:hidden"
           onClick={onToggle}
         />
@@ -35,12 +37,12 @@ export function Sidebar({
         )}
       >
         <div className="flex h-full flex-col overflow-y-auto">
-          <CollapsibleSection title="Фильтры">
+          <CollapsibleSection title={t.sidebar.filters}>
             <EventFilters />
           </CollapsibleSection>
 
           {availableLayers.size > 0 && (
-            <CollapsibleSection title="Слои">
+            <CollapsibleSection title={t.sidebar.layers}>
               <LayersPanel
                 hidden={hiddenLayers}
                 setHidden={setHiddenLayers}

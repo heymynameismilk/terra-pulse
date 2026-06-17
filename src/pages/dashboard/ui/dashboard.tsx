@@ -1,5 +1,6 @@
 import { LocateButton } from "@/features/locate-me";
 import { PlaceSearch } from "@/features/place-search";
+import { useT } from "@/shared/i18n";
 import { useIsMobile } from "@/shared/lib";
 import { useActiveDataset } from "@/shared/registry";
 import { periodLabel, useView } from "@/shared/router";
@@ -15,6 +16,7 @@ export function DashboardPage() {
   const dataset = useActiveDataset();
   const view = useView();
   const isMobile = useIsMobile();
+  const t = useT();
   const [leftOpen, setLeftOpen] = useState(!isMobile);
   const [rightOpen, setRightOpen] = useState(!isMobile);
   const [hiddenLayers, setHiddenLayers] = useState<Set<string>>(() => new Set());
@@ -55,7 +57,7 @@ export function DashboardPage() {
         <button
           type="button"
           onClick={toggleLeft}
-          aria-label="Меню"
+          aria-label={t.header.menu}
           className="-ml-1 rounded-md p-1 text-muted transition hover:text-fg md:hidden"
         >
           <Menu className="size-5" />

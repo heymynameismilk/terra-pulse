@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 import { Globe, List, SlidersHorizontal } from "lucide-react";
 
@@ -12,6 +13,7 @@ interface BottomNavProps {
 const ITEM = "flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] transition";
 
 export function BottomNav({ leftOpen, rightOpen, onMap, onFilters, onFeed }: BottomNavProps) {
+  const t = useT();
   const mapActive = !leftOpen && !rightOpen;
   return (
     <nav className="absolute inset-x-0 bottom-0 z-30 flex border-line border-t bg-surface/95 backdrop-blur-md md:hidden">
@@ -21,7 +23,7 @@ export function BottomNav({ leftOpen, rightOpen, onMap, onFilters, onFeed }: Bot
         className={cn(ITEM, mapActive ? "text-accent" : "text-muted")}
       >
         <Globe className="size-5" />
-        Карта
+        {t.nav.map}
       </button>
       <button
         type="button"
@@ -29,7 +31,7 @@ export function BottomNav({ leftOpen, rightOpen, onMap, onFilters, onFeed }: Bot
         className={cn(ITEM, leftOpen ? "text-accent" : "text-muted")}
       >
         <SlidersHorizontal className="size-5" />
-        Фильтры
+        {t.nav.filters}
       </button>
       <button
         type="button"
@@ -37,7 +39,7 @@ export function BottomNav({ leftOpen, rightOpen, onMap, onFilters, onFeed }: Bot
         className={cn(ITEM, rightOpen ? "text-accent" : "text-muted")}
       >
         <List className="size-5" />
-        Лента
+        {t.nav.feed}
       </button>
     </nav>
   );

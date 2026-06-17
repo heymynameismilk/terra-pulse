@@ -1,4 +1,5 @@
 import type { GeoDataset, GeoEvent, LonLat } from "@/shared/geo";
+import { useT } from "@/shared/i18n";
 import { cn, formatCount } from "@/shared/lib";
 import { type SortMode, useView, useViewActions } from "@/shared/router";
 import { CollapsibleSection, SidebarHandle } from "@/shared/ui";
@@ -30,6 +31,7 @@ export function RightSidebar({
 }: RightSidebarProps) {
   const { sort } = useView();
   const { setSort } = useViewActions();
+  const t = useT();
 
   const feedControls = (
     <div className="flex items-center gap-2">
@@ -56,7 +58,7 @@ export function RightSidebar({
       {open && (
         <button
           type="button"
-          aria-label="Закрыть панель"
+          aria-label={t.sidebar.closePanel}
           className="fixed inset-0 z-40 bg-black/50 md:hidden"
           onClick={onToggle}
         />
@@ -73,7 +75,7 @@ export function RightSidebar({
       >
         <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line md:hidden" />
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <CollapsibleSection title="Сводка">
+          <CollapsibleSection title={t.sidebar.summary}>
             <Insights
               dataset={dataset}
               events={visible}
@@ -84,7 +86,7 @@ export function RightSidebar({
             />
           </CollapsibleSection>
 
-          <CollapsibleSection title="Лента событий" fill headerRight={feedControls}>
+          <CollapsibleSection title={t.sidebar.feed} fill headerRight={feedControls}>
             <EventList
               dataset={dataset}
               events={visible}

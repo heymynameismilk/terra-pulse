@@ -9,6 +9,7 @@ import {
 } from "@/features/timeline-replay";
 import { FRESH_WINDOW_MS, LIVE_ANIM_WINDOW_MS } from "@/shared/config";
 import type { GeoDataset } from "@/shared/geo";
+import { useT } from "@/shared/i18n";
 import { cn, useNow } from "@/shared/lib";
 import { WINDOW_MS, useOrigin, useView, useViewActions } from "@/shared/router";
 import { ErrorBoundary } from "@/shared/ui";
@@ -36,6 +37,7 @@ export function DashboardContent({
   setAvailableLayers,
 }: DashboardContentProps) {
   const { events } = useLiveFeed(dataset);
+  const t = useT();
   const view = useView();
   const { minValue, sort, selected, from, to, window } = view;
   const { select } = useViewActions();
@@ -118,13 +120,13 @@ export function DashboardContent({
       <ErrorBoundary
         fallback={(retry) => (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-center">
-            <p className="text-sm text-subtle">Не удалось отрисовать карту.</p>
+            <p className="text-sm text-subtle">{t.map.error}</p>
             <button
               type="button"
               onClick={retry}
               className="rounded-lg border border-line bg-surface-2 px-4 py-2 text-sm text-fg transition hover:border-line-strong"
             >
-              Перезагрузить карту
+              {t.map.retry}
             </button>
           </div>
         )}
