@@ -9,6 +9,8 @@ export const en: Dict = {
     map: "Map",
     filters: "Filters",
     feed: "Feed",
+    summary: "Summary",
+    event: "Event",
   },
   sidebar: {
     filters: "Filters",

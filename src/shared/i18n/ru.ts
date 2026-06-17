@@ -7,6 +7,8 @@ export const ru = {
     map: "Карта",
     filters: "Фильтры",
     feed: "Лента",
+    summary: "Сводка",
+    event: "Событие",
   },
   sidebar: {
     filters: "Фильтры",

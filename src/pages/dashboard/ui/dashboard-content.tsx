@@ -10,7 +10,7 @@ import {
 import { FRESH_WINDOW_MS, LIVE_ANIM_WINDOW_MS } from "@/shared/config";
 import type { GeoDataset } from "@/shared/geo";
 import { useT } from "@/shared/i18n";
-import { cn, useNow } from "@/shared/lib";
+import { cn, useIsMobile, useNow } from "@/shared/lib";
 import { WINDOW_MS, useOrigin, useView, useViewActions } from "@/shared/router";
 import { ErrorBoundary } from "@/shared/ui";
 import { EventDetail, Globe } from "@/widgets/globe";
@@ -19,6 +19,7 @@ import { Timeline } from "@/widgets/timeline";
 import { Play } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { sortEvents } from "../lib/sort-events";
+import { MobilePanel } from "./mobile-panel";
 import { RightSidebar } from "./right-sidebar";
 
 interface DashboardContentProps {
@@ -26,6 +27,8 @@ interface DashboardContentProps {
   rightOpen: boolean;
   setRightOpen: (open: boolean) => void;
   hiddenLayers: Set<string>;
+  setHiddenLayers: (next: Set<string>) => void;
+  availableLayers: Set<string>;
   setAvailableLayers: (next: Set<string>) => void;
 }
 
@@ -34,10 +37,13 @@ export function DashboardContent({
   rightOpen,
   setRightOpen,
   hiddenLayers,
+  setHiddenLayers,
+  availableLayers,
   setAvailableLayers,
 }: DashboardContentProps) {
   const { events } = useLiveFeed(dataset);
   const t = useT();
+  const isMobile = useIsMobile();
   const view = useView();
   const { minValue, sort, selected, from, to, window } = view;
   const { select } = useViewActions();
@@ -153,21 +159,21 @@ export function DashboardContent({
           rightOpen && "md:right-[376px]",
         )}
       />
-      {selectedEvent && hasSequence && !replayActive && (
+      {!isMobile && selectedEvent && hasSequence && !replayActive && (
         <button
           type="button"
           onClick={playSequence}
-          className="absolute bottom-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface/80 px-3 py-2 text-xs text-subtle backdrop-blur transition-all duration-200 hover:text-fg max-md:bottom-[72px] md:group-data-[left-open=true]/shell:left-[316px]"
+          className="absolute bottom-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface/80 px-3 py-2 text-xs text-subtle backdrop-blur transition-all duration-200 hover:text-fg md:group-data-[left-open=true]/shell:left-[316px]"
         >
           <Play className="size-3.5" />
           Проиграть серию ({sequence.length})
         </button>
       )}
       {replayActive && <Timeline dataset={dataset} sequence={sequence} rightOpen={rightOpen} />}
-      {selectedEvent && (
+      {!isMobile && selectedEvent && (
         <div
           className={cn(
-            "absolute bottom-4 right-4 z-10 max-h-[60vh] w-[340px] max-w-[calc(100%-2rem)] overflow-y-auto rounded-xl border border-line bg-surface/85 px-4 py-3 backdrop-blur-md transition-[right] duration-200 max-md:bottom-[72px]",
+            "absolute bottom-4 right-4 z-10 max-h-[60vh] w-[340px] max-w-[calc(100%-2rem)] overflow-y-auto rounded-xl border border-line bg-surface/85 px-4 py-3 backdrop-blur-md transition-[right] duration-200",
             rightOpen && "md:right-[376px]",
           )}
         >
@@ -180,17 +186,37 @@ export function DashboardContent({
           />
         </div>
       )}
-      <RightSidebar
-        open={rightOpen}
-        onToggle={() => setRightOpen(!rightOpen)}
-        dataset={dataset}
-        visible={visible}
-        selectedId={selected ?? null}
-        origin={origin}
-        sinceMs={sinceMs}
-        untilMs={untilMs}
-        onSelect={select}
-      />
+      {isMobile ? (
+        <MobilePanel
+          dataset={dataset}
+          visible={visible}
+          selectedEvent={selectedEvent}
+          selectedId={selected ?? null}
+          origin={origin}
+          sinceMs={sinceMs}
+          untilMs={untilMs}
+          now={now}
+          hiddenLayers={hiddenLayers}
+          setHiddenLayers={setHiddenLayers}
+          availableLayers={availableLayers}
+          hasSequence={hasSequence}
+          sequenceLength={sequence.length}
+          onPlaySequence={playSequence}
+          onSelect={select}
+        />
+      ) : (
+        <RightSidebar
+          open={rightOpen}
+          onToggle={() => setRightOpen(!rightOpen)}
+          dataset={dataset}
+          visible={visible}
+          selectedId={selected ?? null}
+          origin={origin}
+          sinceMs={sinceMs}
+          untilMs={untilMs}
+          onSelect={select}
+        />
+      )}
     </div>
   );
 }
