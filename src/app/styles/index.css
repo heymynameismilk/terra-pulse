@@ -18,6 +18,10 @@
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
 }
 
+:root {
+  --nav-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+}
+
 @layer base {
   html,
   body,

@@ -78,13 +78,13 @@ export function MobilePanel({
         <button
           type="button"
           aria-label={t.sidebar.closePanel}
-          className="absolute inset-x-0 top-0 bottom-14 z-30 bg-black/40"
+          className="absolute inset-x-0 top-0 bottom-[var(--nav-h)] z-30 bg-black/40"
           onClick={() => setTab(null)}
         />
       )}
 
       {tab && (
-        <div className="absolute inset-x-0 bottom-14 z-40 flex max-h-[72vh] flex-col rounded-t-2xl border border-line border-b-0 bg-surface/95 backdrop-blur-md">
+        <div className="absolute inset-x-0 bottom-[var(--nav-h)] z-40 flex max-h-[72dvh] flex-col rounded-t-2xl border border-line border-b-0 bg-surface/95 backdrop-blur-md">
           <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line" />
 
           {tab === "filters" && (
@@ -172,7 +172,7 @@ export function MobilePanel({
         </div>
       )}
 
-      <nav className="absolute inset-x-0 bottom-0 z-40 flex h-14 border-line border-t bg-surface/95 backdrop-blur-md">
+      <nav className="absolute inset-x-0 bottom-0 z-40 flex h-[var(--nav-h)] border-line border-t bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
         {items.map(({ key, label, Icon }) => (
           <button
             key={key}

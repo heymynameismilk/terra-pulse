@@ -29,7 +29,7 @@ export function Timeline({ dataset, sequence, rightOpen }: TimelineProps) {
   return (
     <div
       className={cn(
-        "absolute bottom-4 left-4 right-4 z-20 flex items-center gap-2.5 rounded-xl border border-line bg-surface/80 px-2.5 py-1.5 backdrop-blur-md transition-all duration-300 max-md:bottom-[72px] md:group-data-[left-open=true]/shell:left-[316px]",
+        "absolute bottom-4 left-4 right-4 z-20 flex items-center gap-2.5 rounded-xl border border-line bg-surface/80 px-2.5 py-1.5 backdrop-blur-md transition-all duration-300 max-md:bottom-[calc(var(--nav-h)+0.5rem)] md:group-data-[left-open=true]/shell:left-[316px]",
         rightOpen ? "md:right-[732px]" : "md:right-[372px]",
       )}
     >

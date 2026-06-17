@@ -27,7 +27,7 @@ export function DashboardPage() {
   }, [isMobile]);
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-base text-fg">
+    <div className="flex h-dvh w-screen flex-col overflow-hidden bg-base text-fg">
       <header className="relative flex items-center gap-3 border-b border-line px-4 py-2">
         <img src="/globe.svg" alt="" className="size-7" />
         <h1 className="min-w-0 truncate text-sm font-semibold text-fg">Terra Pulse</h1>
