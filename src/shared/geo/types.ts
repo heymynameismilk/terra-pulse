@@ -68,6 +68,12 @@ export interface ReplayContext {
   tsunamiWindowMs: number;
 }
 
+export interface GeoRenderer {
+  buildLayers: (events: GeoEvent[], ctx: LayerContext) => Layer[];
+  buildSelectionLayers?: (selection: unknown, event: GeoEvent) => Layer[];
+  buildReplayLayers?: (sequence: GeoEvent[], main: GeoEvent, ctx: ReplayContext) => Layer[];
+}
+
 export interface BackfillParams {
   signal?: AbortSignal;
   sinceMs: number;
@@ -91,10 +97,8 @@ export interface GeoDataset {
   realtime: boolean;
   loadBackfill: (params: BackfillParams) => Promise<GeoEvent[]>;
   subscribe?: (handlers: FeedHandlers) => () => void;
-  buildLayers: (events: GeoEvent[], ctx: LayerContext) => Layer[];
   buildStats: (events: GeoEvent[], ctx: StatsContext) => StatPanel[];
   loadSelection?: (event: GeoEvent, signal?: AbortSignal) => Promise<unknown>;
-  buildSelectionLayers?: (selection: unknown, event: GeoEvent) => Layer[];
   buildReplaySequence?: (main: GeoEvent, events: GeoEvent[]) => GeoEvent[];
-  buildReplayLayers?: (sequence: GeoEvent[], main: GeoEvent, ctx: ReplayContext) => Layer[];
+  loadRenderer?: () => Promise<GeoRenderer>;
 }

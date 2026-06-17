@@ -4,6 +4,7 @@ export type {
   FeedHandlers,
   GeoDataset,
   GeoEvent,
+  GeoRenderer,
   LayerContext,
   LegendBand,
   LonLat,

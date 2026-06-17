@@ -17,6 +17,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes("vite/preload-helper")) return "vite";
           if (!id.includes("node_modules")) return undefined;
           if (id.includes("maplibre-gl")) return "maplibre";
           if (/@deck\.gl|@luma\.gl|@math\.gl/.test(id)) return "deck";

@@ -1,6 +1,6 @@
 import { LIVE_ANIM_WINDOW_MS } from "@/shared/config";
 import type { GeoEvent, LayerContext } from "@/shared/geo";
-import { colorForValue, haversineKm } from "@/shared/geo";
+import { colorForValue } from "@/shared/geo";
 import type { Color, Layer, PickingInfo } from "@deck.gl/core";
 import { ScatterplotLayer } from "@deck.gl/layers";
 import { MAGNITUDE_LEGEND, radiusForMagnitude } from "./scale";
@@ -10,29 +10,11 @@ const NO_DEPTH_FIGHT = {
   depthWriteEnabled: false,
 } as const;
 
-const AFTERSHOCK_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
-const AFTERSHOCK_MIN_MAIN = 4.5;
 const WAVE_SPEED_M_S = 6000;
 
 function fillFor(event: GeoEvent): Color {
   const [r, g, b] = colorForValue(event.value, MAGNITUDE_LEGEND);
   return [r, g, b, 220];
-}
-
-export function zoneRadiusKm(magnitude: number): number {
-  return Math.min(600, 25 * 1.9 ** (magnitude - AFTERSHOCK_MIN_MAIN));
-}
-
-export function aftershocksOf(main: GeoEvent, events: GeoEvent[]): GeoEvent[] {
-  const radius = zoneRadiusKm(main.value);
-  return events.filter(
-    (event) =>
-      event.id !== main.id &&
-      event.value < main.value &&
-      event.time >= main.time &&
-      event.time <= main.time + AFTERSHOCK_WINDOW_MS &&
-      haversineKm(main.coordinates, event.coordinates) <= radius,
-  );
 }
 
 export function buildEarthquakeLayers(events: GeoEvent[], ctx: LayerContext): Layer[] {

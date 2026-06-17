@@ -7,7 +7,7 @@ import {
   MAP_STYLE_URL,
   PLACE_VIEW_ZOOM,
 } from "@/shared/config";
-import type { GeoDataset, GeoEvent, LonLat } from "@/shared/geo";
+import type { GeoDataset, GeoEvent, GeoRenderer, LonLat } from "@/shared/geo";
 import { formatClock, formatCoords, useNow } from "@/shared/lib";
 import { useEffect, useRef, useState } from "react";
 import MapGL, { type MapRef, type ViewStateChangeEvent } from "react-map-gl/maplibre";
@@ -88,6 +88,17 @@ export function Globe({
   const mapRef = useRef<MapRef>(null);
   const playheadMs = usePlaybackStore((state) => state.playheadMs);
   const [ready, setReady] = useState(false);
+  const [renderer, setRenderer] = useState<GeoRenderer | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    dataset.loadRenderer?.().then((loaded) => {
+      if (alive) setRenderer(loaded);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [dataset]);
   const pointer = useRef<Screen>({ x: 0, y: 0 });
   const hoveredId = useRef<string | null>(null);
   const lastFlownId = useRef<string | null>(null);
@@ -141,36 +152,38 @@ export function Globe({
   }, [events, clock]);
 
   const replayLayers =
-    replayActive && replayMain && replaySequence?.length && dataset.buildReplayLayers
-      ? dataset.buildReplayLayers(replaySequence, replayMain, {
+    replayActive && replayMain && replaySequence?.length && renderer?.buildReplayLayers
+      ? renderer.buildReplayLayers(replaySequence, replayMain, {
           playheadMs,
           rippleWindowMs,
           tsunamiWindowMs,
         })
       : [];
 
-  const allBaseLayers = dataset.buildLayers(events, {
-    now: animNow,
-    selectedId: selectedEvent?.id ?? null,
-    freshWindowMs: FRESH_WINDOW_MS,
-    origin,
-    onHover: (event) => {
-      const id = event?.id ?? null;
-      if (id !== hoveredId.current) {
-        hoveredId.current = id;
-        setHovered(event);
-      }
-      if (event) setHoverPos({ ...pointer.current });
-    },
-    onSelect: (event) => onSelect(event.id),
-  });
+  const allBaseLayers = renderer
+    ? renderer.buildLayers(events, {
+        now: animNow,
+        selectedId: selectedEvent?.id ?? null,
+        freshWindowMs: FRESH_WINDOW_MS,
+        origin,
+        onHover: (event) => {
+          const id = event?.id ?? null;
+          if (id !== hoveredId.current) {
+            hoveredId.current = id;
+            setHovered(event);
+          }
+          if (event) setHoverPos({ ...pointer.current });
+        },
+        onSelect: (event) => onSelect(event.id),
+      })
+    : [];
   const baseLayers = replayActive
     ? allBaseLayers.filter((layer) => REPLAY_BASE_KEEP.has(layer.id))
     : allBaseLayers;
 
   const selectionLayers =
-    selectedEvent && selection != null && dataset.buildSelectionLayers
-      ? dataset.buildSelectionLayers(selection, selectedEvent)
+    selectedEvent && selection != null && renderer?.buildSelectionLayers
+      ? renderer.buildSelectionLayers(selection, selectedEvent)
       : [];
   const layers = [...baseLayers, ...selectionLayers, ...replayLayers].filter(
     (layer) => !hiddenLayers.has(layer.id),

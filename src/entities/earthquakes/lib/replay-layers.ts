@@ -2,7 +2,6 @@ import type { GeoEvent, ReplayContext } from "@/shared/geo";
 import { colorForValue } from "@/shared/geo";
 import type { Color, Layer } from "@deck.gl/core";
 import { ScatterplotLayer } from "@deck.gl/layers";
-import { aftershocksOf } from "./layers";
 import { MAGNITUDE_LEGEND, radiusForMagnitude } from "./scale";
 
 const NO_DEPTH_FIGHT = {
@@ -56,10 +55,6 @@ function heatColor(value: number, phase: number): [number, number, number] {
     Math.round(255 + (g - 255) * t),
     Math.round(255 + (b - 255) * t),
   ];
-}
-
-export function buildEarthquakeReplaySequence(main: GeoEvent, events: GeoEvent[]): GeoEvent[] {
-  return [main, ...aftershocksOf(main, events)].sort((a, b) => a.time - b.time);
 }
 
 export function buildEarthquakeReplayLayers(

@@ -2,10 +2,8 @@ import type { GeoDataset } from "@/shared/geo";
 import { loadEarthquakes } from "../api/backfill";
 import { subscribeEarthquakes } from "../api/seismic-portal";
 import { loadShakeMap } from "../api/shakemap";
-import { buildEarthquakeLayers } from "../lib/layers";
-import { buildEarthquakeReplayLayers, buildEarthquakeReplaySequence } from "../lib/replay-layers";
+import { buildEarthquakeReplaySequence } from "../lib/replay-sequence";
 import { MAGNITUDE_LEGEND, formatMagnitude, magnitudeClass } from "../lib/scale";
-import { buildShakeMapLayers } from "../lib/shakemap-layers";
 import { buildEarthquakeStats } from "../lib/stats";
 
 export const earthquakesDataset: GeoDataset = {
@@ -20,10 +18,8 @@ export const earthquakesDataset: GeoDataset = {
   realtime: true,
   loadBackfill: loadEarthquakes,
   subscribe: subscribeEarthquakes,
-  buildLayers: buildEarthquakeLayers,
   buildStats: buildEarthquakeStats,
   loadSelection: loadShakeMap,
-  buildSelectionLayers: buildShakeMapLayers,
   buildReplaySequence: buildEarthquakeReplaySequence,
-  buildReplayLayers: buildEarthquakeReplayLayers,
+  loadRenderer: () => import("../lib/render"),
 };
