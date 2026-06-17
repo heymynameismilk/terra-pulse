@@ -18,7 +18,7 @@ export function SidebarHandle({ side, open, onToggle }: SidebarHandleProps) {
       aria-expanded={open}
       aria-label={side === "left" ? "Левая панель" : "Правая панель"}
       className={cn(
-        "sidebar-handle",
+        "sidebar-handle max-md:hidden",
         side === "left" ? "sidebar-handle--left" : "sidebar-handle--right",
       )}
     >

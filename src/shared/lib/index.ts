@@ -10,3 +10,4 @@ export {
 export { createReconnectingSocket } from "./websocket";
 export { useNow } from "./use-now";
 export { useDebouncedValue } from "./use-debounced-value";
+export { useMediaQuery, useIsMobile } from "./use-media-query";

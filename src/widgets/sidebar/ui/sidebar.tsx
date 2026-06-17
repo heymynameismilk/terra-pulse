@@ -19,37 +19,47 @@ export function Sidebar({
   availableLayers,
 }: SidebarProps) {
   return (
-    <aside
-      className={cn(
-        "absolute bottom-0 left-0 top-0 z-20 w-[300px] border-r border-line bg-surface/70 backdrop-blur-md transition-transform duration-200",
-        open ? "translate-x-0" : "-translate-x-full",
+    <>
+      {open && (
+        <button
+          type="button"
+          aria-label="Закрыть панель"
+          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          onClick={onToggle}
+        />
       )}
-    >
-      <div className="flex h-full flex-col overflow-y-auto">
-        <CollapsibleSection title="Фильтры">
-          <EventFilters />
-        </CollapsibleSection>
-
-        {availableLayers.size > 0 && (
-          <CollapsibleSection title="Слои">
-            <LayersPanel
-              hidden={hiddenLayers}
-              setHidden={setHiddenLayers}
-              available={availableLayers}
-            />
-          </CollapsibleSection>
+      <aside
+        className={cn(
+          "absolute bottom-0 left-0 top-0 z-50 w-[300px] max-w-[85vw] border-r border-line bg-surface/80 backdrop-blur-md transition-transform duration-200 md:bg-surface/70",
+          open ? "translate-x-0" : "-translate-x-full",
         )}
+      >
+        <div className="flex h-full flex-col overflow-y-auto">
+          <CollapsibleSection title="Фильтры">
+            <EventFilters />
+          </CollapsibleSection>
 
-        <div className="mt-auto px-4 py-4 text-[11px] leading-relaxed text-muted">
-          Источники: USGS · EMSC
-          <br />
-          Геокодинг: Open-Meteo
-          <br />
-          Тайлы: CARTO · MapLibre
+          {availableLayers.size > 0 && (
+            <CollapsibleSection title="Слои">
+              <LayersPanel
+                hidden={hiddenLayers}
+                setHidden={setHiddenLayers}
+                available={availableLayers}
+              />
+            </CollapsibleSection>
+          )}
+
+          <div className="mt-auto px-4 py-4 text-[11px] leading-relaxed text-muted">
+            Источники: USGS · EMSC
+            <br />
+            Геокодинг: Open-Meteo
+            <br />
+            Тайлы: CARTO · MapLibre
+          </div>
         </div>
-      </div>
 
-      <SidebarHandle side="left" open={open} onToggle={onToggle} />
-    </aside>
+        <SidebarHandle side="left" open={open} onToggle={onToggle} />
+      </aside>
+    </>
   );
 }

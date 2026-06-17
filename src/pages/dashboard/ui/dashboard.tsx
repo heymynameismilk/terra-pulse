@@ -1,31 +1,72 @@
 import { LocateButton } from "@/features/locate-me";
 import { PlaceSearch } from "@/features/place-search";
+import { useIsMobile } from "@/shared/lib";
 import { useActiveDataset } from "@/shared/registry";
 import { periodLabel, useView } from "@/shared/router";
 import { CenteredSpinner, ErrorBoundary } from "@/shared/ui";
 import { Sidebar } from "@/widgets/sidebar";
 import { QueryErrorResetBoundary } from "@tanstack/react-query";
-import { Suspense, useState } from "react";
+import { Menu } from "lucide-react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { BottomNav } from "./bottom-nav";
 import { DashboardContent } from "./dashboard-content";
 
 export function DashboardPage() {
   const dataset = useActiveDataset();
   const view = useView();
-  const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
+  const isMobile = useIsMobile();
+  const [leftOpen, setLeftOpen] = useState(!isMobile);
+  const [rightOpen, setRightOpen] = useState(!isMobile);
   const [hiddenLayers, setHiddenLayers] = useState<Set<string>>(() => new Set());
   const [availableLayers, setAvailableLayers] = useState<Set<string>>(() => new Set());
+
+  const lastMobile = useRef(isMobile);
+  useEffect(() => {
+    if (lastMobile.current === isMobile) return;
+    lastMobile.current = isMobile;
+    setLeftOpen(!isMobile);
+    setRightOpen(!isMobile);
+  }, [isMobile]);
+
+  const toggleLeft = () => {
+    if (leftOpen) {
+      setLeftOpen(false);
+      return;
+    }
+    setLeftOpen(true);
+    setRightOpen(false);
+  };
+  const toggleRight = () => {
+    if (rightOpen) {
+      setRightOpen(false);
+      return;
+    }
+    setRightOpen(true);
+    setLeftOpen(false);
+  };
+  const closeBoth = () => {
+    setLeftOpen(false);
+    setRightOpen(false);
+  };
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-base text-fg">
       <header className="relative flex items-center gap-3 border-b border-line px-4 py-2">
+        <button
+          type="button"
+          onClick={toggleLeft}
+          aria-label="Меню"
+          className="-ml-1 rounded-md p-1 text-muted transition hover:text-fg md:hidden"
+        >
+          <Menu className="size-5" />
+        </button>
         <img src="/globe.svg" alt="" className="size-7" />
         <h1 className="min-w-0 truncate text-sm font-semibold text-fg">Terra Pulse</h1>
-        <p className="pointer-events-none absolute left-1/2 -translate-x-1/2 truncate text-base font-medium text-fg">
+        <p className="pointer-events-none absolute left-1/2 -translate-x-1/2 truncate text-base font-medium text-fg max-md:hidden">
           {periodLabel(view)}
         </p>
         <div className="ml-auto flex items-center gap-2">
-          <div className="w-56">
+          <div className="w-40 md:w-56">
             <PlaceSearch />
           </div>
           <LocateButton />
@@ -75,6 +116,14 @@ export function DashboardPage() {
             )}
           </QueryErrorResetBoundary>
         </div>
+
+        <BottomNav
+          leftOpen={leftOpen}
+          rightOpen={rightOpen}
+          onMap={closeBoth}
+          onFilters={toggleLeft}
+          onFeed={toggleRight}
+        />
       </div>
     </div>
   );

@@ -218,7 +218,7 @@ export function Globe({
         )}
       </MapGL>
 
-      <div className="pointer-events-none absolute top-4 left-4 z-10 flex flex-col gap-0.5 font-mono text-[11px] text-subtle transition-[left] duration-200 group-data-[left-open=true]/shell:left-[316px]">
+      <div className="pointer-events-none absolute top-4 left-4 z-10 flex flex-col gap-0.5 font-mono text-[11px] text-subtle transition-[left] duration-200 md:group-data-[left-open=true]/shell:left-[316px]">
         <span>{formatCoords(center[1], center[0])}</span>
         <span className="text-muted">{formatClock(clock)}</span>
       </div>
