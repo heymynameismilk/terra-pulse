@@ -7,7 +7,7 @@ import {
   usePlaybackStore,
   useReplayDriver,
 } from "@/features/timeline-replay";
-import { FRESH_WINDOW_MS, LIVE_ANIM_WINDOW_MS } from "@/shared/config";
+import { LIVE_ANIM_WINDOW_MS } from "@/shared/config";
 import type { GeoDataset } from "@/shared/geo";
 import { useT } from "@/shared/i18n";
 import { cn, useIsMobile, useNow } from "@/shared/lib";
@@ -72,7 +72,6 @@ export function DashboardContent({
       visible.some((e) => now - e.time >= 0 && now - e.time < LIVE_ANIM_WINDOW_MS && e.value >= 3.5)
     )
       ids.push("shockwave");
-    if (visible.some((e) => now - e.time < FRESH_WINDOW_MS)) ids.push("fresh");
     return ids.join(",");
   }, [visible, now, hasContours]);
 
@@ -166,7 +165,7 @@ export function DashboardContent({
           className="absolute bottom-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface/80 px-3 py-2 text-xs text-subtle backdrop-blur transition-all duration-200 hover:text-fg max-md:hidden md:group-data-[left-open=true]/shell:left-[316px]"
         >
           <Play className="size-3.5" />
-          Проиграть серию ({sequence.length})
+          {t.event.playSeries} ({sequence.length})
         </button>
       )}
       {replayActive && <Timeline dataset={dataset} sequence={sequence} rightOpen={rightOpen} />}
