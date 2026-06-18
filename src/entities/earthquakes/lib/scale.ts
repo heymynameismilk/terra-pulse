@@ -1,4 +1,5 @@
 import type { LegendBand } from "@/shared/geo";
+import { useLocale } from "@/shared/i18n";
 
 export const MAGNITUDE_LEGEND: LegendBand[] = [
   { from: 0, color: [90, 120, 165], label: "< 2" },
@@ -11,8 +12,28 @@ export const MAGNITUDE_LEGEND: LegendBand[] = [
   { from: 8, color: [150, 45, 95], label: "8" },
 ];
 
-// Returns an i18n key (see Dict.mag.classes), not display text.
-const MAGNITUDE_CLASSES: Array<{ max: number; key: string }> = [
+const CLASS_I18N = {
+  ru: {
+    micro: "микро",
+    weak: "слабое",
+    light: "лёгкое",
+    moderate: "умеренное",
+    strong: "сильное",
+    major: "крупное",
+    great: "великое",
+  },
+  en: {
+    micro: "micro",
+    weak: "minor",
+    light: "light",
+    moderate: "moderate",
+    strong: "strong",
+    major: "major",
+    great: "great",
+  },
+} as const;
+
+const MAGNITUDE_CLASSES: Array<{ max: number; key: keyof (typeof CLASS_I18N)["ru"] }> = [
   { max: 2, key: "micro" },
   { max: 4, key: "weak" },
   { max: 5, key: "light" },
@@ -31,5 +52,6 @@ export function formatMagnitude(magnitude: number): string {
 }
 
 export function magnitudeClass(magnitude: number): string {
-  return MAGNITUDE_CLASSES.find((item) => magnitude < item.max)?.key ?? "";
+  const key = MAGNITUDE_CLASSES.find((item) => magnitude < item.max)?.key;
+  return key ? CLASS_I18N[useLocale.getState().locale][key] : "";
 }

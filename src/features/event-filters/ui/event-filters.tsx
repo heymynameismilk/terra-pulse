@@ -31,18 +31,18 @@ export function EventFilters() {
       <label className="flex flex-col gap-2">
         <span className="flex items-center justify-between">
           <span className="text-xs uppercase tracking-wide text-muted">
-            {t.value[dataset.valueLabel as keyof typeof t.value] ?? dataset.valueLabel}{" "}
+            {t.value[dataset.value.label as keyof typeof t.value] ?? dataset.value.label}{" "}
             {t.filters.from}
           </span>
           <span className="font-mono text-sm text-fg tabular-nums">
-            {dataset.formatValue(minValue)}
+            {dataset.value.format(minValue)}
           </span>
         </span>
         <input
           type="range"
-          min={0}
-          max={7}
-          step={0.5}
+          min={dataset.value.min}
+          max={dataset.value.max}
+          step={dataset.value.step}
           value={minValue}
           onChange={(event) => setMinValue(Number(event.target.value))}
           className="w-full accent-accent"

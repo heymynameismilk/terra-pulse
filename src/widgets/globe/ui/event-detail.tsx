@@ -1,18 +1,9 @@
-import { magTypeInfo } from "@/entities/earthquakes";
 import type { GeoDataset, GeoEvent, LonLat } from "@/shared/geo";
 import { colorForValue, haversineKm, rgbCss } from "@/shared/geo";
 import { useT } from "@/shared/i18n";
-import { formatCoords, formatDistance, formatLocal, formatRelative, useCopy } from "@/shared/lib";
-import { Field, Tooltip } from "@/shared/ui";
-import { Check, Copy, Info, Share2, X } from "lucide-react";
-import {
-  ALERT_STYLE,
-  bearingFromLabel,
-  depthOf,
-  mmiDescriptor,
-  numberProp,
-  stringProp,
-} from "../lib/event-props";
+import { formatCoords, formatDistance, formatRelative, useCopy } from "@/shared/lib";
+import { Field } from "@/shared/ui";
+import { Check, Copy, Share2, X } from "lucide-react";
 import { CompassArrow } from "./compass-arrow";
 import { EventArticleCard } from "./event-article-card";
 
@@ -24,25 +15,23 @@ interface EventDetailProps {
   onClose: () => void;
 }
 
+const BADGE_TONE: Record<"warning" | "critical", string> = {
+  warning: "bg-warning/20 text-warning",
+  critical: "bg-critical/20 text-critical",
+};
+
 export function EventDetail({ dataset, event, now, origin, onClose }: EventDetailProps) {
   const t = useT();
   const [lon, lat] = event.coordinates;
   const link = useCopy();
   const coords = useCopy();
   const distance = origin ? haversineKm(origin, event.coordinates) : null;
-  const depth = depthOf(event);
-  const color = rgbCss(colorForValue(event.value, dataset.legend));
+  const color = rgbCss(colorForValue(event.value, dataset.value.legend));
   const coordsText = formatCoords(lat, lon);
   const [latLine, lonLine] = coordsText.split(", ");
-  const magType = stringProp(event, "magType");
-  const magInfo = magType ? magTypeInfo(magType) : undefined;
-  const magClass = dataset.classifyValue?.(event.value);
-  const mmi = numberProp(event, "mmi");
-  const felt = numberProp(event, "felt");
-  const alertKey = stringProp(event, "alert");
-  const alert = alertKey ? ALERT_STYLE[alertKey] : undefined;
-  const tsunami = event.properties.tsunami === 1;
-  const bearing = bearingFromLabel(event.label);
+  const cls = dataset.value.classify?.(event.value);
+  const model = dataset.buildDetail?.(event);
+  const temporal = dataset.temporal !== false;
 
   return (
     <div className="flex flex-col">
@@ -50,14 +39,12 @@ export function EventDetail({ dataset, event, now, origin, onClose }: EventDetai
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="size-3 self-center rounded-full" style={{ background: color }} />
           <span className="font-mono text-xl font-light text-fg tabular-nums">
-            {dataset.formatValue(event.value)}
+            {dataset.value.format(event.value)}
           </span>
-          {magClass && (
-            <span className="text-[11px] text-muted">
-              {t.mag.classes[magClass as keyof typeof t.mag.classes]}
-            </span>
+          {cls && <span className="text-[11px] text-muted">{cls}</span>}
+          {temporal && (
+            <span className="text-[11px] text-muted">· {formatRelative(event.time, now)}</span>
           )}
-          <span className="text-[11px] text-muted">· {formatRelative(event.time, now)}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <button
@@ -81,25 +68,22 @@ export function EventDetail({ dataset, event, now, origin, onClose }: EventDetai
       </div>
 
       <div className="mt-1 flex items-center gap-1.5">
-        {bearing !== null && <CompassArrow bearing={bearing} />}
+        {model?.bearing != null && <CompassArrow bearing={model.bearing} />}
         <span className="text-sm text-subtle">{event.label}</span>
       </div>
 
-      {(alert || tsunami) && (
+      {model?.badges && model.badges.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          {alert && (
+          {model.badges.map((badge) => (
             <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${alert.className}`}
-              title={t.detail.pagerTitle}
+              key={badge.text}
+              className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                badge.tone ? BADGE_TONE[badge.tone] : "bg-surface-2 text-subtle"
+              }`}
             >
-              PAGER · {t.pager[alertKey as keyof typeof t.pager]}
+              {badge.text}
             </span>
-          )}
-          {tsunami && (
-            <span className="rounded-full bg-critical/20 px-2 py-0.5 text-[10px] font-medium text-critical">
-              {t.detail.tsunami}
-            </span>
-          )}
+          ))}
         </div>
       )}
 
@@ -127,42 +111,9 @@ export function EventDetail({ dataset, event, now, origin, onClose }: EventDetai
             {lonLine}
           </span>
         </div>
-        {depth !== null && <Field label={t.detail.depth} value={`${depth.toFixed(0)} км`} />}
-        {magType && (
-          <div className="flex flex-col gap-0.5">
-            <span className="text-[10px] uppercase tracking-wide text-muted">
-              {t.detail.magType}
-            </span>
-            <Tooltip
-              side="top"
-              label={
-                <div className="max-w-[220px] space-y-1">
-                  <p className="text-fg">
-                    {t.mag.types[magType.toLowerCase() as keyof typeof t.mag.types] ??
-                      `${t.detail.magTypeCode}: ${magType}`}
-                  </p>
-                  <p className="text-muted">{t.detail.otherTypes}</p>
-                </div>
-              }
-            >
-              <span className="inline-flex w-fit items-center gap-1 font-mono text-xs text-fg underline decoration-muted decoration-dotted underline-offset-2 tabular-nums">
-                {magInfo ? magInfo.label : magType}
-                <Info className="size-3 text-muted" />
-              </span>
-            </Tooltip>
-          </div>
-        )}
-        {mmi !== null && (
-          <Field
-            label={t.detail.intensity}
-            value={`MMI ${mmi.toFixed(0)} · ${t.mmi[mmiDescriptor(mmi) as keyof typeof t.mmi]}`}
-            hint={t.detail.intensityHint}
-          />
-        )}
-        {felt !== null && (
-          <Field label={t.detail.felt} value={String(felt)} hint={t.detail.feltHint} />
-        )}
-        <Field label={t.detail.localTime} value={formatLocal(event.time)} />
+        {model?.fields.map((field) => (
+          <Field key={field.label} label={field.label} value={field.value} hint={field.hint} />
+        ))}
         {distance !== null && <Field label={t.detail.fromPoint} value={formatDistance(distance)} />}
       </div>
 

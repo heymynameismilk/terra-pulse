@@ -92,22 +92,54 @@ export interface EventArticle {
   thumbnail?: string;
 }
 
+// The domain's primary scalar: drives the filter slider, legend and value
+// formatting. classify is an optional localized qualifier (e.g. "strong").
+export interface ValueAxis {
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  format: (value: number) => string;
+  classify?: (value: number) => string;
+  legend: LegendBand[];
+}
+
+// A toggleable group of deck/map layers owned by a dataset. Label/desc come
+// from i18n (Dict.layers, keyed by id).
+export interface LayerGroup {
+  id: string;
+  layerIds: string[];
+}
+
+export interface DetailField {
+  label: string;
+  value: string;
+  hint?: string;
+}
+
+// The domain-specific body of the event card (everything beyond the shared
+// frame of value + name + coordinates + distance + article).
+export interface DetailModel {
+  fields: DetailField[];
+  badges?: Array<{ text: string; tone?: "warning" | "critical" }>;
+  bearing?: number | null;
+}
+
 export interface GeoDataset {
   id: string;
   title: string;
   subtitle: string;
   accent: string;
-  valueLabel: string;
-  formatValue: (value: number) => string;
-  classifyValue?: (value: number) => string;
-  legend: LegendBand[];
+  value: ValueAxis;
   realtime: boolean;
   // Whether events live on a timeline. false = a static catalog (no period
   // control, no live feed/pill, listed by value instead of time).
   temporal?: boolean;
+  layerGroups?: LayerGroup[];
   loadBackfill: (params: BackfillParams) => Promise<GeoEvent[]>;
   subscribe?: (handlers: FeedHandlers) => () => void;
   buildStats: (events: GeoEvent[], ctx: StatsContext) => StatPanel[];
+  buildDetail?: (event: GeoEvent) => DetailModel;
   loadSelection?: (event: GeoEvent, signal?: AbortSignal) => Promise<unknown>;
   loadArticle?: (
     event: GeoEvent,

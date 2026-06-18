@@ -162,7 +162,7 @@ export function TimelineTrack({
               style={{
                 left: `${pct(event.time)}%`,
                 height: `${height}px`,
-                background: rgbCss(colorForValue(event.value, dataset.legend)),
+                background: rgbCss(colorForValue(event.value, dataset.value.legend)),
                 opacity: 0.85,
               }}
             />

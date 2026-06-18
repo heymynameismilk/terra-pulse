@@ -36,7 +36,7 @@ export function EventList({ dataset, events, selectedId, origin, onSelect }: Eve
           {virtualizer.getVirtualItems().map((row) => {
             const event = events[row.index];
             if (!event) return null;
-            const color = rgbCss(colorForValue(event.value, dataset.legend));
+            const color = rgbCss(colorForValue(event.value, dataset.value.legend));
             const distance = origin ? haversineKm(origin, event.coordinates) : null;
             const active = event.id === selectedId;
             return (
@@ -50,8 +50,11 @@ export function EventList({ dataset, events, selectedId, origin, onSelect }: Eve
                 )}
                 style={{ height: row.size, transform: `translateY(${row.start}px)` }}
               >
-                <span className="w-12 shrink-0 font-mono text-sm tabular-nums" style={{ color }}>
-                  {dataset.formatValue(event.value)}
+                <span
+                  className="min-w-[3rem] shrink-0 whitespace-nowrap font-mono text-sm tabular-nums"
+                  style={{ color }}
+                >
+                  {dataset.value.format(event.value)}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-fg">{event.label}</span>
