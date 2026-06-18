@@ -10,6 +10,7 @@ import {
 import type { GeoDataset } from "@/shared/geo";
 import { useT } from "@/shared/i18n";
 import { cn, useIsMobile, useNow } from "@/shared/lib";
+import { useUiStore } from "@/shared/model";
 import { WINDOW_MS, useOrigin, useView, useViewActions } from "@/shared/router";
 import { ErrorBoundary } from "@/shared/ui";
 import { EventDetail, Globe } from "@/widgets/globe";
@@ -23,26 +24,16 @@ import { RightSidebar } from "./right-sidebar";
 
 interface DashboardContentProps {
   dataset: GeoDataset;
-  rightOpen: boolean;
-  setRightOpen: (open: boolean) => void;
-  hiddenLayers: Set<string>;
-  setHiddenLayers: (next: Set<string>) => void;
-  availableLayers: Set<string>;
-  setAvailableLayers: (next: Set<string>) => void;
 }
 
-export function DashboardContent({
-  dataset,
-  rightOpen,
-  setRightOpen,
-  hiddenLayers,
-  setHiddenLayers,
-  availableLayers,
-  setAvailableLayers,
-}: DashboardContentProps) {
+export function DashboardContent({ dataset }: DashboardContentProps) {
   const { events } = useLiveFeed(dataset);
   const t = useT();
   const isMobile = useIsMobile();
+  const rightOpen = useUiStore((state) => state.rightOpen);
+  const setRightOpen = useUiStore((state) => state.setRightOpen);
+  const hiddenLayers = useUiStore((state) => state.hiddenLayers);
+  const setAvailableLayers = useUiStore((state) => state.setAvailableLayers);
   const view = useView();
   const { minValue, sort, selected, from, to, window } = view;
   const { select } = useViewActions();
@@ -193,9 +184,6 @@ export function DashboardContent({
           sinceMs={sinceMs}
           untilMs={untilMs}
           now={now}
-          hiddenLayers={hiddenLayers}
-          setHiddenLayers={setHiddenLayers}
-          availableLayers={availableLayers}
           hasSequence={hasSequence}
           sequenceLength={sequence.length}
           onPlaySequence={playSequence}
@@ -203,8 +191,6 @@ export function DashboardContent({
         />
       ) : (
         <RightSidebar
-          open={rightOpen}
-          onToggle={() => setRightOpen(!rightOpen)}
           dataset={dataset}
           visible={visible}
           selectedId={selected ?? null}

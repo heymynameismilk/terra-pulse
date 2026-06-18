@@ -1,7 +1,8 @@
 import { LIVE_ANIM_WINDOW_MS } from "@/shared/config";
 import type { GeoEvent, LayerContext } from "@/shared/geo";
 import { colorForValue } from "@/shared/geo";
-import type { Color, Layer, PickingInfo } from "@deck.gl/core";
+import { buildPointLayers } from "@/shared/render";
+import type { Layer } from "@deck.gl/core";
 import { ScatterplotLayer } from "@deck.gl/layers";
 import { MAGNITUDE_LEGEND, radiusForMagnitude } from "./scale";
 
@@ -12,14 +13,8 @@ const NO_DEPTH_FIGHT = {
 
 const WAVE_SPEED_M_S = 6000;
 
-function fillFor(event: GeoEvent): Color {
-  const [r, g, b] = colorForValue(event.value, MAGNITUDE_LEGEND);
-  return [r, g, b, 220];
-}
-
 export function buildEarthquakeLayers(events: GeoEvent[], ctx: LayerContext): Layer[] {
   const fresh = events.filter((event) => ctx.now - event.time < ctx.freshWindowMs);
-  const main = ctx.selectedId ? events.find((event) => event.id === ctx.selectedId) : undefined;
   const waves = events.filter((event) => {
     const age = ctx.now - event.time;
     return age >= 0 && age < LIVE_ANIM_WINDOW_MS && event.value >= 3.5;
@@ -44,27 +39,6 @@ export function buildEarthquakeLayers(events: GeoEvent[], ctx: LayerContext): La
     parameters: NO_DEPTH_FIGHT,
   });
 
-  const points = new ScatterplotLayer<GeoEvent>({
-    id: "eq-points",
-    data: events,
-    pickable: true,
-    radiusUnits: "pixels",
-    radiusMinPixels: 2.5,
-    radiusMaxPixels: 44,
-    getPosition: (event) => event.coordinates,
-    getRadius: (event) => radiusForMagnitude(event.value),
-    getFillColor: fillFor,
-    stroked: true,
-    lineWidthUnits: "pixels",
-    getLineWidth: 0.8,
-    getLineColor: [9, 13, 22, 220],
-    parameters: NO_DEPTH_FIGHT,
-    onHover: (info: PickingInfo<GeoEvent>) => ctx.onHover(info.object ?? null),
-    onClick: (info: PickingInfo<GeoEvent>) => {
-      if (info.object) ctx.onSelect(info.object);
-    },
-  });
-
   const freshRing = new ScatterplotLayer<GeoEvent>({
     id: "eq-fresh",
     data: fresh,
@@ -79,18 +53,13 @@ export function buildEarthquakeLayers(events: GeoEvent[], ctx: LayerContext): La
     parameters: NO_DEPTH_FIGHT,
   });
 
-  const highlight = new ScatterplotLayer<GeoEvent>({
-    id: "eq-selected",
-    data: main ? [main] : [],
-    radiusUnits: "pixels",
-    getPosition: (event) => event.coordinates,
-    getRadius: (event) => radiusForMagnitude(event.value),
-    filled: false,
-    stroked: true,
-    lineWidthUnits: "pixels",
-    getLineWidth: 2.5,
-    getLineColor: [255, 255, 255, 255],
-    parameters: NO_DEPTH_FIGHT,
+  const [points, highlight] = buildPointLayers(events, ctx, {
+    idPrefix: "eq",
+    legend: MAGNITUDE_LEGEND,
+    radius: radiusForMagnitude,
+    radiusMaxPixels: 44,
+    fillAlpha: 220,
+    strokeColor: [9, 13, 22, 220],
   });
 
   return [shockwave, points, freshRing, highlight];

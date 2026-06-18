@@ -3,24 +3,14 @@ import { EventFilters } from "@/features/event-filters";
 import { LayersPanel } from "@/features/layers-panel";
 import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
+import { useUiStore } from "@/shared/model";
 import { CollapsibleSection, SidebarHandle } from "@/shared/ui";
 
-interface SidebarProps {
-  open: boolean;
-  onToggle: () => void;
-  hiddenLayers: Set<string>;
-  setHiddenLayers: (next: Set<string>) => void;
-  availableLayers: Set<string>;
-}
-
-export function Sidebar({
-  open,
-  onToggle,
-  hiddenLayers,
-  setHiddenLayers,
-  availableLayers,
-}: SidebarProps) {
+export function Sidebar() {
   const t = useT();
+  const open = useUiStore((state) => state.leftOpen);
+  const onToggle = useUiStore((state) => state.toggleLeft);
+  const hasLayers = useUiStore((state) => state.availableLayers.size > 0);
   return (
     <>
       {open && (
@@ -46,13 +36,9 @@ export function Sidebar({
             <EventFilters />
           </CollapsibleSection>
 
-          {availableLayers.size > 0 && (
+          {hasLayers && (
             <CollapsibleSection title={t.sidebar.layers}>
-              <LayersPanel
-                hidden={hiddenLayers}
-                setHidden={setHiddenLayers}
-                available={availableLayers}
-              />
+              <LayersPanel />
             </CollapsibleSection>
           )}
 

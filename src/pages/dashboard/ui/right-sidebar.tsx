@@ -1,14 +1,13 @@
 import type { GeoDataset, GeoEvent, LonLat } from "@/shared/geo";
 import { useT } from "@/shared/i18n";
 import { cn, formatCount } from "@/shared/lib";
+import { useUiStore } from "@/shared/model";
 import { type SortMode, useView, useViewActions } from "@/shared/router";
 import { CollapsibleSection, SidebarHandle } from "@/shared/ui";
 import { EventList } from "@/widgets/event-list";
 import { Insights } from "@/widgets/insights";
 
 interface RightSidebarProps {
-  open: boolean;
-  onToggle: () => void;
   dataset: GeoDataset;
   visible: GeoEvent[];
   selectedId: string | null;
@@ -19,8 +18,6 @@ interface RightSidebarProps {
 }
 
 export function RightSidebar({
-  open,
-  onToggle,
   dataset,
   visible,
   selectedId,
@@ -32,6 +29,8 @@ export function RightSidebar({
   const { sort } = useView();
   const { setSort } = useViewActions();
   const t = useT();
+  const open = useUiStore((state) => state.rightOpen);
+  const onToggle = useUiStore((state) => state.toggleRight);
   const temporal = dataset.timeline != null;
   const sortValue = temporal ? sort : sort === "newest" ? "strongest" : sort;
 

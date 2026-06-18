@@ -3,12 +3,13 @@ import { LocateButton } from "@/features/locate-me";
 import { PlaceSearch } from "@/features/place-search";
 import { useT } from "@/shared/i18n";
 import { useIsMobile } from "@/shared/lib";
+import { useUiStore } from "@/shared/model";
 import { useActiveDataset } from "@/shared/registry";
 import { periodKey, useView } from "@/shared/router";
 import { CenteredSpinner, ErrorBoundary } from "@/shared/ui";
 import { Sidebar } from "@/widgets/sidebar";
 import { QueryErrorResetBoundary } from "@tanstack/react-query";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect } from "react";
 import { DashboardContent } from "./dashboard-content";
 
 export function DashboardPage() {
@@ -16,18 +17,14 @@ export function DashboardPage() {
   const view = useView();
   const t = useT();
   const isMobile = useIsMobile();
-  const [leftOpen, setLeftOpen] = useState(!isMobile);
-  const [rightOpen, setRightOpen] = useState(!isMobile);
-  const [hiddenLayers, setHiddenLayers] = useState<Set<string>>(() => new Set());
-  const [availableLayers, setAvailableLayers] = useState<Set<string>>(() => new Set());
+  const leftOpen = useUiStore((state) => state.leftOpen);
+  const setLeftOpen = useUiStore((state) => state.setLeftOpen);
+  const setRightOpen = useUiStore((state) => state.setRightOpen);
 
-  const lastMobile = useRef(isMobile);
   useEffect(() => {
-    if (lastMobile.current === isMobile) return;
-    lastMobile.current = isMobile;
     setLeftOpen(!isMobile);
     setRightOpen(!isMobile);
-  }, [isMobile]);
+  }, [isMobile, setLeftOpen, setRightOpen]);
 
   return (
     <div className="flex h-dvh w-screen flex-col overflow-hidden bg-base text-fg">
@@ -49,15 +46,7 @@ export function DashboardPage() {
       </header>
 
       <div className="group/shell relative flex min-h-0 flex-1" data-left-open={leftOpen}>
-        {!isMobile && (
-          <Sidebar
-            open={leftOpen}
-            onToggle={() => setLeftOpen((value) => !value)}
-            hiddenLayers={hiddenLayers}
-            setHiddenLayers={setHiddenLayers}
-            availableLayers={availableLayers}
-          />
-        )}
+        {!isMobile && <Sidebar />}
         <div className="relative min-h-0 flex-1">
           <QueryErrorResetBoundary>
             {({ reset }) => (
@@ -78,15 +67,7 @@ export function DashboardPage() {
                 )}
               >
                 <Suspense fallback={<CenteredSpinner label={t.loading.events} />}>
-                  <DashboardContent
-                    dataset={dataset}
-                    rightOpen={rightOpen}
-                    setRightOpen={setRightOpen}
-                    hiddenLayers={hiddenLayers}
-                    setHiddenLayers={setHiddenLayers}
-                    availableLayers={availableLayers}
-                    setAvailableLayers={setAvailableLayers}
-                  />
+                  <DashboardContent dataset={dataset} />
                 </Suspense>
               </ErrorBoundary>
             )}

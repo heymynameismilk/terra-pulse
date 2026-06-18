@@ -4,6 +4,7 @@ import { LayersPanel } from "@/features/layers-panel";
 import type { GeoDataset, GeoEvent, LonLat } from "@/shared/geo";
 import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
+import { useUiStore } from "@/shared/model";
 import { type SortMode, useView, useViewActions } from "@/shared/router";
 import { EventList } from "@/widgets/event-list";
 import { EventDetail } from "@/widgets/globe";
@@ -22,9 +23,6 @@ interface MobilePanelProps {
   sinceMs: number;
   untilMs: number;
   now: number;
-  hiddenLayers: Set<string>;
-  setHiddenLayers: (next: Set<string>) => void;
-  availableLayers: Set<string>;
   hasSequence: boolean;
   sequenceLength: number;
   onPlaySequence: () => void;
@@ -42,9 +40,6 @@ export function MobilePanel({
   sinceMs,
   untilMs,
   now,
-  hiddenLayers,
-  setHiddenLayers,
-  availableLayers,
   hasSequence,
   sequenceLength,
   onPlaySequence,
@@ -53,6 +48,7 @@ export function MobilePanel({
   const t = useT();
   const { sort } = useView();
   const { setSort } = useViewActions();
+  const hasLayers = useUiStore((state) => state.availableLayers.size > 0);
   const [tab, setTab] = useState<Tab | null>(null);
   const temporal = dataset.timeline != null;
   const sortValue = temporal ? sort : sort === "newest" ? "strongest" : sort;
@@ -96,14 +92,10 @@ export function MobilePanel({
                 <h3 className="text-xs uppercase tracking-wide text-muted">{t.sidebar.datasets}</h3>
                 <DatasetSwitch />
               </section>
-              {availableLayers.size > 0 && (
+              {hasLayers && (
                 <section className="space-y-2">
                   <h3 className="text-xs uppercase tracking-wide text-muted">{t.sidebar.layers}</h3>
-                  <LayersPanel
-                    hidden={hiddenLayers}
-                    setHidden={setHiddenLayers}
-                    available={availableLayers}
-                  />
+                  <LayersPanel />
                 </section>
               )}
               <section className="space-y-2">

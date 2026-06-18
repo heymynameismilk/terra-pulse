@@ -1,18 +1,16 @@
 import type { LayerGroup } from "@/shared/geo";
 import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
+import { useUiStore } from "@/shared/model";
 import { useActiveDataset } from "@/shared/registry";
 import { Eye, EyeOff } from "lucide-react";
 
-interface LayersPanelProps {
-  hidden: Set<string>;
-  setHidden: (next: Set<string>) => void;
-  available: Set<string>;
-}
-
-export function LayersPanel({ hidden, setHidden, available }: LayersPanelProps) {
+export function LayersPanel() {
   const t = useT();
   const groups = useActiveDataset().layerGroups ?? [];
+  const hidden = useUiStore((state) => state.hiddenLayers);
+  const available = useUiStore((state) => state.availableLayers);
+  const setHidden = useUiStore((state) => state.setHiddenLayers);
   const toggle = (group: LayerGroup) => {
     const visible = group.layerIds.every((id) => !hidden.has(id));
     const next = new Set(hidden);
