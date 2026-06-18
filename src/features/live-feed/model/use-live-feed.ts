@@ -14,18 +14,27 @@ export interface LiveFeed {
 
 export function useLiveFeed(dataset: GeoDataset): LiveFeed {
   const view = useView();
-  const live = !isHistorical(view);
-  const rangeKey = isCustomRange(view) ? `${view.from}:${view.to}` : view.window;
+  // Static catalogs carry the whole set at once under a stable key, so the
+  // time window never triggers a refetch.
+  const temporal = dataset.temporal !== false;
+  const live = temporal && !isHistorical(view);
+  const rangeKey = !temporal
+    ? "static"
+    : isCustomRange(view)
+      ? `${view.from}:${view.to}`
+      : view.window;
 
   const { data: backfill } = useSuspenseQuery({
     queryKey: ["backfill", dataset.id, rangeKey],
-    queryFn: ({ signal }) =>
-      isCustomRange(view)
+    queryFn: ({ signal }) => {
+      if (!temporal) return dataset.loadBackfill({ signal, sinceMs: 0 });
+      return isCustomRange(view)
         ? dataset.loadBackfill({ signal, sinceMs: view.from, untilMs: view.to })
         : dataset.loadBackfill({
             signal,
             sinceMs: Date.now() - WINDOW_MS[view.window],
-          }),
+          });
+    },
     staleTime: live ? 60_000 : 5 * 60_000,
     refetchInterval: live ? 60_000 : false,
   });

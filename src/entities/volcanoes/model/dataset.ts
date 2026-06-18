@@ -12,6 +12,7 @@ export const volcanoesDataset: GeoDataset = {
   formatValue: formatElevation,
   legend: ELEVATION_LEGEND,
   realtime: false,
+  temporal: false,
   loadBackfill: loadVolcanoes,
   loadArticle: loadVolcanoArticle,
   buildStats: buildVolcanoStats,

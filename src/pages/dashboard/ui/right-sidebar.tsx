@@ -32,6 +32,8 @@ export function RightSidebar({
   const { sort } = useView();
   const { setSort } = useViewActions();
   const t = useT();
+  const temporal = dataset.temporal !== false;
+  const sortValue = temporal ? sort : sort === "newest" ? "strongest" : sort;
 
   const feedControls = (
     <div className="flex items-center gap-2">
@@ -39,12 +41,12 @@ export function RightSidebar({
         {formatCount(visible.length)}
       </span>
       <select
-        value={sort}
+        value={sortValue}
         onChange={(event) => setSort(event.target.value as SortMode)}
         className="rounded-md border border-line bg-surface-2 px-2 py-1 text-[11px] text-subtle outline-none transition hover:text-fg"
         aria-label={t.sort.aria}
       >
-        <option value="newest">{t.sort.newest}</option>
+        {temporal && <option value="newest">{t.sort.newest}</option>}
         <option value="strongest">{t.sort.strongest}</option>
         <option value="nearest" disabled={!origin}>
           {t.sort.nearest}
@@ -86,7 +88,11 @@ export function RightSidebar({
             />
           </CollapsibleSection>
 
-          <CollapsibleSection title={t.sidebar.feed} fill headerRight={feedControls}>
+          <CollapsibleSection
+            title={temporal ? t.sidebar.feed : t.sidebar.catalog}
+            fill
+            headerRight={feedControls}
+          >
             <EventList
               dataset={dataset}
               events={visible}

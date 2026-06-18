@@ -50,15 +50,18 @@ export function DashboardContent({
   const origin = useOrigin();
   const now = useNow(60_000);
 
+  const temporal = dataset.temporal !== false;
   const custom = from !== undefined && to !== undefined;
   const sinceMs = custom ? from : now - WINDOW_MS[window];
   const untilMs = custom ? to : now;
 
+  const effectiveSort = temporal ? sort : sort === "newest" ? "strongest" : sort;
   const visible = sortEvents(
     events.filter(
-      (event) => event.value >= minValue && event.time >= sinceMs && event.time <= untilMs,
+      (event) =>
+        event.value >= minValue && (!temporal || (event.time >= sinceMs && event.time <= untilMs)),
     ),
-    sort,
+    effectiveSort,
     origin,
   );
   const selectedEvent = selected ? (events.find((event) => event.id === selected) ?? null) : null;

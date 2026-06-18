@@ -1,5 +1,6 @@
 import { useLiveStatus } from "@/features/live-feed";
 import { useT } from "@/shared/i18n";
+import { useActiveDataset } from "@/shared/registry";
 import { isCustomRange, isHistorical, useView } from "@/shared/router";
 import { ConnDot } from "@/shared/ui";
 import { Archive } from "lucide-react";
@@ -7,7 +8,10 @@ import { Archive } from "lucide-react";
 export function ConnectionPill() {
   const view = useView();
   const t = useT();
+  const dataset = useActiveDataset();
   const { status, received } = useLiveStatus();
+
+  if (dataset.temporal === false) return null;
 
   if (isHistorical(view)) {
     const label = isCustomRange(view)

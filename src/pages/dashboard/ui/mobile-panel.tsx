@@ -54,6 +54,8 @@ export function MobilePanel({
   const { sort } = useView();
   const { setSort } = useViewActions();
   const [tab, setTab] = useState<Tab | null>(null);
+  const temporal = dataset.temporal !== false;
+  const sortValue = temporal ? sort : sort === "newest" ? "strongest" : sort;
 
   const lastSel = useRef<string | null>(null);
   useEffect(() => {
@@ -69,7 +71,7 @@ export function MobilePanel({
   const items: Array<{ key: Tab; label: string; Icon: typeof List }> = [
     { key: "filters", label: t.nav.filters, Icon: SlidersHorizontal },
     { key: "summary", label: t.nav.summary, Icon: PieChart },
-    { key: "feed", label: t.nav.feed, Icon: List },
+    { key: "feed", label: temporal ? t.nav.feed : t.nav.catalog, Icon: List },
   ];
   if (selectedEvent) items.push({ key: "event", label: t.nav.event, Icon: Waypoints });
 
@@ -128,12 +130,12 @@ export function MobilePanel({
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="flex items-center justify-end px-3 py-2">
                 <select
-                  value={sort}
+                  value={sortValue}
                   onChange={(event) => setSort(event.target.value as SortMode)}
                   className="rounded-md border border-line bg-surface-2 px-2 py-1 text-[11px] text-subtle outline-none"
                   aria-label={t.sort.aria}
                 >
-                  <option value="newest">{t.sort.newest}</option>
+                  {temporal && <option value="newest">{t.sort.newest}</option>}
                   <option value="strongest">{t.sort.strongest}</option>
                   <option value="nearest" disabled={!origin}>
                     {t.sort.nearest}

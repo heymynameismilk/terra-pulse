@@ -49,32 +49,34 @@ export function EventFilters() {
         />
       </label>
 
-      <div className="flex flex-col gap-1.5">
-        <span className="text-xs uppercase tracking-wide text-muted">{t.filters.period}</span>
-        <div className="flex items-stretch gap-1.5">
-          <div className="flex flex-1 gap-1 rounded-lg border border-line bg-surface-2 p-1">
-            {TIME_WINDOWS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => setWindow(option)}
-                className={cn(
-                  "flex-1 rounded-md px-1.5 py-1.5 text-[11px] transition",
-                  !custom && option === window
-                    ? "bg-accent font-medium text-slate-950"
-                    : "text-subtle hover:text-fg",
-                )}
-              >
-                {windowLabel[option]}
-              </button>
-            ))}
+      {dataset.temporal !== false && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs uppercase tracking-wide text-muted">{t.filters.period}</span>
+          <div className="flex items-stretch gap-1.5">
+            <div className="flex flex-1 gap-1 rounded-lg border border-line bg-surface-2 p-1">
+              {TIME_WINDOWS.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => setWindow(option)}
+                  className={cn(
+                    "flex-1 rounded-md px-1.5 py-1.5 text-[11px] transition",
+                    !custom && option === window
+                      ? "bg-accent font-medium text-slate-950"
+                      : "text-subtle hover:text-fg",
+                  )}
+                >
+                  {windowLabel[option]}
+                </button>
+              ))}
+            </div>
+            <DateRangePopover />
           </div>
-          <DateRangePopover />
+          {isHistorical(view) && (
+            <span className="text-[11px] text-muted">{t.filters.archiveNote}</span>
+          )}
         </div>
-        {isHistorical(view) && (
-          <span className="text-[11px] text-muted">{t.filters.archiveNote}</span>
-        )}
-      </div>
+      )}
     </div>
   );
 }

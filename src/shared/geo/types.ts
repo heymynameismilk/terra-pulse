@@ -102,6 +102,9 @@ export interface GeoDataset {
   classifyValue?: (value: number) => string;
   legend: LegendBand[];
   realtime: boolean;
+  // Whether events live on a timeline. false = a static catalog (no period
+  // control, no live feed/pill, listed by value instead of time).
+  temporal?: boolean;
   loadBackfill: (params: BackfillParams) => Promise<GeoEvent[]>;
   subscribe?: (handlers: FeedHandlers) => () => void;
   buildStats: (events: GeoEvent[], ctx: StatsContext) => StatPanel[];

@@ -55,9 +55,11 @@ export function EventList({ dataset, events, selectedId, origin, onSelect }: Eve
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-fg">{event.label}</span>
-                  <span className="block text-xs text-muted">
-                    {formatRelative(event.time, now)}
-                  </span>
+                  {dataset.temporal !== false && (
+                    <span className="block text-xs text-muted">
+                      {formatRelative(event.time, now)}
+                    </span>
+                  )}
                 </span>
                 {distance !== null && (
                   <span className="shrink-0 font-mono text-xs text-muted tabular-nums">
