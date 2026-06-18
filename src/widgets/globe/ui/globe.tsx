@@ -8,7 +8,7 @@ import {
   PLACE_VIEW_ZOOM,
 } from "@/shared/config";
 import type { GeoDataset, GeoEvent, GeoRenderer, LonLat } from "@/shared/geo";
-import { formatClock, formatCoords, useNow } from "@/shared/lib";
+import { formatClock, formatCoords, useIsMobile, useNow } from "@/shared/lib";
 import { useEffect, useRef, useState } from "react";
 import MapGL, { type MapRef, type ViewStateChangeEvent } from "react-map-gl/maplibre";
 import { DeckOverlay } from "./deck-overlay";
@@ -86,6 +86,7 @@ export function Globe({
   onSelect,
 }: GlobeProps) {
   const mapRef = useRef<MapRef>(null);
+  const isMobile = useIsMobile();
   const playheadMs = usePlaybackStore((state) => state.playheadMs);
   const [ready, setReady] = useState(false);
   const [renderer, setRenderer] = useState<GeoRenderer | null>(null);
@@ -236,7 +237,7 @@ export function Globe({
         <span className="text-muted">{formatClock(clock)}</span>
       </div>
 
-      {!replayActive && hovered && hovered.id !== selectedEvent?.id && (
+      {!isMobile && !replayActive && hovered && hovered.id !== selectedEvent?.id && (
         <HoverTooltip
           dataset={dataset}
           event={hovered}
