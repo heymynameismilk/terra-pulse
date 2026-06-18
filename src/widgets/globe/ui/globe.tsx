@@ -139,6 +139,16 @@ export function Globe({
   const [animNow, setAnimNow] = useState(() => Date.now());
 
   useEffect(() => {
+    const map = rawMap(mapRef.current);
+    if (!map || !ready || !map.getLayer("tectonic-plates")) return;
+    map.setLayoutProperty(
+      "tectonic-plates",
+      "visibility",
+      hiddenLayers.has("tectonic-plates") ? "none" : "visible",
+    );
+  }, [hiddenLayers, ready]);
+
+  useEffect(() => {
     if (!origin) return;
     rawMap(mapRef.current)?.flyTo({
       center: origin,

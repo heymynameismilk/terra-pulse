@@ -24,4 +24,10 @@ export const LAYER_GROUPS: LayerGroup[] = [
     desc: "Синее кольцо у толчков за последние 15 минут.",
     layerIds: ["eq-fresh"],
   },
+  {
+    id: "plates",
+    label: "Тектонические плиты",
+    desc: "Границы литосферных плит (Bird, 2002) — толчки трассируют их швы.",
+    layerIds: ["tectonic-plates"],
+  },
 ];

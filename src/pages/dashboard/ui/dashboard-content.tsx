@@ -66,7 +66,7 @@ export function DashboardContent({
 
   const hasContours = ((selection as { features?: unknown[] } | null)?.features?.length ?? 0) > 0;
   const availableKey = useMemo(() => {
-    const ids: string[] = [];
+    const ids: string[] = ["plates"];
     if (hasContours) ids.push("shakemap");
     if (
       visible.some((e) => now - e.time >= 0 && now - e.time < LIVE_ANIM_WINDOW_MS && e.value >= 3.5)
