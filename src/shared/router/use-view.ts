@@ -30,9 +30,18 @@ export function useViewActions() {
     });
 
   return {
-    // The value axis means something different per domain (magnitude vs
-    // elevation…), so reset the value filter when switching datasets.
-    setDataset: (dataset: string) => update({ dataset, selected: undefined, minValue: undefined }),
+    // Filters are domain-specific (the value axis means magnitude vs
+    // elevation, and a static catalog has no time window), so drop them when
+    // switching datasets — the URL keeps only what applies to the new domain.
+    setDataset: (dataset: string) =>
+      update({
+        dataset,
+        selected: undefined,
+        minValue: undefined,
+        window: undefined,
+        from: undefined,
+        to: undefined,
+      }),
     setPlace: (place: PlaceSelection | null) =>
       update(
         place
