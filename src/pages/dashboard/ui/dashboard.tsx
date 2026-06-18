@@ -1,3 +1,4 @@
+import { LocaleSwitch } from "@/features/locale-switch";
 import { LocateButton } from "@/features/locate-me";
 import { PlaceSearch } from "@/features/place-search";
 import { useIsMobile } from "@/shared/lib";
@@ -39,6 +40,7 @@ export function DashboardPage() {
             <PlaceSearch />
           </div>
           <LocateButton />
+          <LocaleSwitch />
         </div>
       </header>
 
