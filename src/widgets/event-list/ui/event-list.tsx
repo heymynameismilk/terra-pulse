@@ -51,7 +51,7 @@ export function EventList({ dataset, events, selectedId, origin, onSelect }: Eve
                 style={{ height: row.size, transform: `translateY(${row.start}px)` }}
               >
                 <span
-                  className="min-w-[3rem] shrink-0 whitespace-nowrap font-mono text-sm tabular-nums"
+                  className="min-w-[3.75rem] shrink-0 whitespace-nowrap font-mono text-sm tabular-nums"
                   style={{ color }}
                 >
                   {dataset.value.format(event.value)}

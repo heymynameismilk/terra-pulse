@@ -1,4 +1,5 @@
 import type { ConnectionStatus, GeoDataset, GeoEvent } from "@/shared/geo";
+import { useLocale } from "@/shared/i18n";
 import { WINDOW_MS, isCustomRange, isHistorical, useView } from "@/shared/router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -16,10 +17,13 @@ export function useLiveFeed(dataset: GeoDataset): LiveFeed {
   const view = useView();
   // Static catalogs carry the whole set at once under a stable key, so the
   // time window never triggers a refetch.
+  const locale = useLocale((state) => state.locale);
   const temporal = dataset.timeline != null;
   const live = temporal && !isHistorical(view);
+  // Static catalogs label themselves in the active locale, so it is part of
+  // their cache key; the set itself never changes, so it never goes stale.
   const rangeKey = !temporal
-    ? "static"
+    ? `static:${locale}`
     : isCustomRange(view)
       ? `${view.from}:${view.to}`
       : view.window;
@@ -35,7 +39,7 @@ export function useLiveFeed(dataset: GeoDataset): LiveFeed {
             sinceMs: Date.now() - WINDOW_MS[view.window],
           });
     },
-    staleTime: live ? 60_000 : 5 * 60_000,
+    staleTime: live ? 60_000 : temporal ? 5 * 60_000 : Number.POSITIVE_INFINITY,
     refetchInterval: live ? 60_000 : false,
   });
 

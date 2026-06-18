@@ -30,7 +30,9 @@ export function useViewActions() {
     });
 
   return {
-    setDataset: (dataset: string) => update({ dataset, selected: undefined }),
+    // The value axis means something different per domain (magnitude vs
+    // elevation…), so reset the value filter when switching datasets.
+    setDataset: (dataset: string) => update({ dataset, selected: undefined, minValue: undefined }),
     setPlace: (place: PlaceSelection | null) =>
       update(
         place

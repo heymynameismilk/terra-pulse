@@ -1,9 +1,13 @@
 import type { BackfillParams, EventArticle, GeoEvent } from "@/shared/geo";
+import { useLocale } from "@/shared/i18n";
 
 const ENDPOINT = "https://query.wikidata.org/sparql";
 
 // geoGlobe = wd:Q2 (Earth) excludes extraterrestrial volcanoes (Mars, the Moon…).
-const QUERY = `SELECT ?item ?itemLabel ?lat ?lon ?elev ?sitelinks ?en ?ru WHERE {
+// Labels follow the UI locale (with the other language as fallback).
+function buildQuery(locale: string): string {
+  const langs = locale === "ru" ? "ru,en" : "en,ru";
+  return `SELECT ?item ?itemLabel ?lat ?lon ?elev ?sitelinks ?en ?ru WHERE {
   ?item wdt:P31 wd:Q8072 ;
         wikibase:sitelinks ?sitelinks .
   ?item p:P625 ?coordStmt.
@@ -16,10 +20,11 @@ const QUERY = `SELECT ?item ?itemLabel ?lat ?lon ?elev ?sitelinks ?en ?ru WHERE 
   OPTIONAL { ?enArt schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?en. }
   OPTIONAL { ?ruArt schema:about ?item ; schema:isPartOf <https://ru.wikipedia.org/> ; schema:name ?ru. }
   FILTER(?sitelinks >= 8)
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "ru,en". }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "${langs}". }
 }
 ORDER BY DESC(?sitelinks)
 LIMIT 2500`;
+}
 
 interface Cell {
   value: string;
@@ -37,7 +42,8 @@ interface Binding {
 }
 
 export async function loadVolcanoes({ signal }: BackfillParams): Promise<GeoEvent[]> {
-  const url = `${ENDPOINT}?format=json&query=${encodeURIComponent(QUERY)}`;
+  const query = buildQuery(useLocale.getState().locale);
+  const url = `${ENDPOINT}?format=json&query=${encodeURIComponent(query)}`;
   const response = await fetch(url, {
     signal,
     headers: { Accept: "application/sparql-results+json" },
