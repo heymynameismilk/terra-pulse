@@ -114,7 +114,6 @@ export const ru = {
     depth: "Глубина",
     magType: "Тип магнитуды",
     magTypeCode: "Код типа магнитуды",
-    otherTypes: "Другие типы на карте: Mww, Mw, mb, ML, Ms, Md.",
     intensity: "Интенсивность",
     intensityHint: "Сила сотрясений на поверхности (шкала Modified Mercalli, I–XII)",
     felt: "Отзывы",
@@ -144,16 +143,6 @@ export const ru = {
     close: "Закрыть таймлайн",
   },
   mag: {
-    valueLabel: "Магнитуда",
-    classes: {
-      micro: "микро",
-      weak: "слабое",
-      light: "лёгкое",
-      moderate: "умеренное",
-      strong: "сильное",
-      major: "крупное",
-      great: "великое",
-    },
     types: {
       mww: "Моментная магнитуда по W-фазе — наиболее точная оценка для сильных событий.",
       mwc: "Моментная магнитуда по центроиду механизма очага (CMT).",

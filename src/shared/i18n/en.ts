@@ -116,7 +116,6 @@ export const en: Dict = {
     depth: "Depth",
     magType: "Magnitude type",
     magTypeCode: "Magnitude type code",
-    otherTypes: "Other types on the map: Mww, Mw, mb, ML, Ms, Md.",
     intensity: "Intensity",
     intensityHint: "Ground shaking strength (Modified Mercalli scale, I–XII)",
     felt: "Reports",
@@ -146,16 +145,6 @@ export const en: Dict = {
     close: "Close timeline",
   },
   mag: {
-    valueLabel: "Magnitude",
-    classes: {
-      micro: "micro",
-      weak: "minor",
-      light: "light",
-      moderate: "moderate",
-      strong: "strong",
-      major: "major",
-      great: "great",
-    },
     types: {
       mww: "Moment magnitude from the W-phase — the most accurate estimate for strong events.",
       mwc: "Centroid moment magnitude from the source mechanism (CMT).",
