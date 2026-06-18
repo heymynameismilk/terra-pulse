@@ -126,12 +126,12 @@ export function MobilePanel({
                   value={sort}
                   onChange={(event) => setSort(event.target.value as SortMode)}
                   className="rounded-md border border-line bg-surface-2 px-2 py-1 text-[11px] text-subtle outline-none"
-                  aria-label="Сортировка ленты"
+                  aria-label={t.sort.aria}
                 >
-                  <option value="newest">По времени</option>
-                  <option value="strongest">По магнитуде</option>
+                  <option value="newest">{t.sort.newest}</option>
+                  <option value="strongest">{t.sort.strongest}</option>
                   <option value="nearest" disabled={!origin}>
-                    По расстоянию
+                    {t.sort.nearest}
                   </option>
                 </select>
               </div>
@@ -164,7 +164,7 @@ export function MobilePanel({
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs text-subtle transition hover:text-fg"
                 >
                   <Play className="size-3.5" />
-                  Проиграть серию ({sequenceLength})
+                  {t.event.playSeries} ({sequenceLength})
                 </button>
               )}
             </div>

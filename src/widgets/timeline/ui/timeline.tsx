@@ -1,5 +1,6 @@
 import { usePlaybackStore } from "@/features/timeline-replay";
 import type { GeoDataset, GeoEvent } from "@/shared/geo";
+import { useT } from "@/shared/i18n";
 import { cn, formatLocal } from "@/shared/lib";
 import { Pause, Play, SkipBack, X } from "lucide-react";
 import { SpeedControl } from "./speed-control";
@@ -12,6 +13,7 @@ interface TimelineProps {
 }
 
 export function Timeline({ dataset, sequence, rightOpen }: TimelineProps) {
+  const t = useT();
   const active = usePlaybackStore((state) => state.active);
   const playing = usePlaybackStore((state) => state.playing);
   const playheadMs = usePlaybackStore((state) => state.playheadMs);
@@ -36,7 +38,7 @@ export function Timeline({ dataset, sequence, rightOpen }: TimelineProps) {
       <button
         type="button"
         onClick={toggle}
-        aria-label={playing ? "Пауза" : "Воспроизвести"}
+        aria-label={playing ? t.timeline.pause : t.timeline.play}
         className="shrink-0 rounded-md p-1.5 text-fg transition hover:bg-surface-2"
       >
         <Icon className="size-4" />
@@ -44,7 +46,7 @@ export function Timeline({ dataset, sequence, rightOpen }: TimelineProps) {
       <button
         type="button"
         onClick={restart}
-        aria-label="Сначала"
+        aria-label={t.timeline.restart}
         className="shrink-0 rounded-md p-1.5 text-muted transition hover:bg-surface-2 hover:text-fg"
       >
         <SkipBack className="size-4" />
@@ -59,7 +61,7 @@ export function Timeline({ dataset, sequence, rightOpen }: TimelineProps) {
             <button
               type="button"
               onClick={close}
-              aria-label="Закрыть таймлайн"
+              aria-label={t.timeline.close}
               className="rounded-md p-1 text-muted transition hover:bg-surface-2 hover:text-fg"
             >
               <X className="size-3.5" />

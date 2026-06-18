@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 import { useActiveDataset } from "@/shared/registry";
 import {
@@ -9,27 +10,28 @@ import {
 } from "@/shared/router";
 import { DateRangePopover } from "./date-range-popover";
 
-const WINDOW_LABEL: Record<TimeWindow, string> = {
-  "1h": "1ч",
-  "6h": "6ч",
-  "24h": "24ч",
-  "7d": "7д",
-  "30d": "30д",
-};
-
 export function EventFilters() {
   const dataset = useActiveDataset();
   const view = useView();
+  const t = useT();
   const { minValue, window, from, to } = view;
   const { setMinValue, setWindow } = useViewActions();
   const custom = from !== undefined && to !== undefined;
+
+  const windowLabel: Record<TimeWindow, string> = {
+    "1h": t.filters.w1h,
+    "6h": t.filters.w6h,
+    "24h": t.filters.w24h,
+    "7d": t.filters.w7d,
+    "30d": t.filters.w30d,
+  };
 
   return (
     <div className="flex flex-col gap-4">
       <label className="flex flex-col gap-2">
         <span className="flex items-center justify-between">
           <span className="text-xs uppercase tracking-wide text-muted">
-            {dataset.valueLabel} от
+            {t.mag.valueLabel} {t.filters.from}
           </span>
           <span className="font-mono text-sm text-fg tabular-nums">
             {dataset.formatValue(minValue)}
@@ -47,7 +49,7 @@ export function EventFilters() {
       </label>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-xs uppercase tracking-wide text-muted">Период</span>
+        <span className="text-xs uppercase tracking-wide text-muted">{t.filters.period}</span>
         <div className="flex items-stretch gap-1.5">
           <div className="flex flex-1 gap-1 rounded-lg border border-line bg-surface-2 p-1">
             {TIME_WINDOWS.map((option) => (
@@ -62,14 +64,14 @@ export function EventFilters() {
                     : "text-subtle hover:text-fg",
                 )}
               >
-                {WINDOW_LABEL[option]}
+                {windowLabel[option]}
               </button>
             ))}
           </div>
           <DateRangePopover />
         </div>
         {isHistorical(view) && (
-          <span className="text-[11px] text-muted">архив USGS · без реал-тайма</span>
+          <span className="text-[11px] text-muted">{t.filters.archiveNote}</span>
         )}
       </div>
     </div>

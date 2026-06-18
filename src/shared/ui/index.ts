@@ -1,5 +1,5 @@
 export { Panel } from "./panel";
-export { ConnDot, connectionLabel } from "./badge";
+export { ConnDot } from "./badge";
 export { StatNumber } from "./stat-number";
 export { Sparkline } from "./sparkline";
 export { BarDistribution } from "./bar-distribution";

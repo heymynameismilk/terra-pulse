@@ -1,9 +1,10 @@
 import { LocaleSwitch } from "@/features/locale-switch";
 import { LocateButton } from "@/features/locate-me";
 import { PlaceSearch } from "@/features/place-search";
+import { useT } from "@/shared/i18n";
 import { useIsMobile } from "@/shared/lib";
 import { useActiveDataset } from "@/shared/registry";
-import { periodLabel, useView } from "@/shared/router";
+import { periodKey, useView } from "@/shared/router";
 import { CenteredSpinner, ErrorBoundary } from "@/shared/ui";
 import { Sidebar } from "@/widgets/sidebar";
 import { QueryErrorResetBoundary } from "@tanstack/react-query";
@@ -13,6 +14,7 @@ import { DashboardContent } from "./dashboard-content";
 export function DashboardPage() {
   const dataset = useActiveDataset();
   const view = useView();
+  const t = useT();
   const isMobile = useIsMobile();
   const [leftOpen, setLeftOpen] = useState(!isMobile);
   const [rightOpen, setRightOpen] = useState(!isMobile);
@@ -33,7 +35,7 @@ export function DashboardPage() {
         <img src="/globe.svg" alt="" className="size-7" />
         <h1 className="min-w-0 truncate text-sm font-semibold text-fg">Terra Pulse</h1>
         <p className="pointer-events-none absolute left-1/2 -translate-x-1/2 truncate text-base font-medium text-fg max-md:hidden">
-          {periodLabel(view)}
+          {t.period[periodKey(view) as keyof typeof t.period]}
         </p>
         <div className="ml-auto flex items-center gap-2">
           <div className="w-40 md:w-56">
@@ -61,22 +63,19 @@ export function DashboardPage() {
                 onReset={reset}
                 fallback={(retry) => (
                   <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-                    <p className="text-sm text-subtle">Не удалось загрузить данные.</p>
-                    <p className="max-w-sm text-xs text-muted">
-                      Источник мог быть недоступен из вашей сети. Проверьте соединение и попробуйте
-                      снова.
-                    </p>
+                    <p className="text-sm text-subtle">{t.dataError.title}</p>
+                    <p className="max-w-sm text-xs text-muted">{t.dataError.body}</p>
                     <button
                       type="button"
                       onClick={retry}
                       className="rounded-xl border border-line bg-surface-2 px-4 py-2 text-sm text-fg transition hover:border-line-strong"
                     >
-                      Повторить
+                      {t.dataError.retry}
                     </button>
                   </div>
                 )}
               >
-                <Suspense fallback={<CenteredSpinner label="Загрузка событий…" />}>
+                <Suspense fallback={<CenteredSpinner label={t.loading.events} />}>
                   <DashboardContent
                     dataset={dataset}
                     rightOpen={rightOpen}

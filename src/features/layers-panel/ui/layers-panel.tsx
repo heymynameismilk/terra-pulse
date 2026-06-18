@@ -1,4 +1,5 @@
 import { LAYER_GROUPS, type LayerGroup } from "@/entities/earthquakes";
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 import { Eye, EyeOff } from "lucide-react";
 
@@ -9,6 +10,7 @@ interface LayersPanelProps {
 }
 
 export function LayersPanel({ hidden, setHidden, available }: LayersPanelProps) {
+  const t = useT();
   const toggle = (group: LayerGroup) => {
     const visible = group.layerIds.every((id) => !hidden.has(id));
     const next = new Set(hidden);
@@ -23,6 +25,7 @@ export function LayersPanel({ hidden, setHidden, available }: LayersPanelProps) 
     <ul className="flex flex-col gap-2.5">
       {LAYER_GROUPS.filter((group) => available.has(group.id)).map((group) => {
         const visible = group.layerIds.every((id) => !hidden.has(id));
+        const meta = t.layers[group.id as keyof typeof t.layers];
         return (
           <li key={group.id}>
             <button
@@ -40,8 +43,8 @@ export function LayersPanel({ hidden, setHidden, available }: LayersPanelProps) 
                 <EyeOff className="mt-0.5 size-4 shrink-0" />
               )}
               <span className="min-w-0">
-                <span className="block text-xs font-medium">{group.label}</span>
-                <span className="block text-[11px] leading-snug text-muted">{group.desc}</span>
+                <span className="block text-xs font-medium">{meta?.label}</span>
+                <span className="block text-[11px] leading-snug text-muted">{meta?.desc}</span>
               </span>
             </button>
           </li>

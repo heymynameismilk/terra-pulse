@@ -1,10 +1,11 @@
 import type { GeoEvent } from "@/shared/geo";
 
-export const ALERT_STYLE: Record<string, { className: string; label: string }> = {
-  green: { className: "bg-emerald-600 text-white", label: "зелёный" },
-  yellow: { className: "bg-amber-500 text-slate-950", label: "жёлтый" },
-  orange: { className: "bg-orange-600 text-white", label: "оранжевый" },
-  red: { className: "bg-red-700 text-white", label: "красный" },
+// Labels live in i18n (Dict.pager, keyed by alert level).
+export const ALERT_STYLE: Record<string, { className: string }> = {
+  green: { className: "bg-emerald-600 text-white" },
+  yellow: { className: "bg-amber-500 text-slate-950" },
+  orange: { className: "bg-orange-600 text-white" },
+  red: { className: "bg-red-700 text-white" },
 };
 
 const COMPASS: Record<string, number> = {
@@ -26,15 +27,16 @@ const COMPASS: Record<string, number> = {
   NNW: 337.5,
 };
 
-const MMI_LEVELS: Array<{ max: number; text: string }> = [
-  { max: 2, text: "не ощущается" },
-  { max: 4, text: "слабое" },
-  { max: 5, text: "лёгкое" },
-  { max: 6, text: "умеренное" },
-  { max: 7, text: "сильное" },
-  { max: 8, text: "очень сильное" },
-  { max: 9, text: "разрушительное" },
-  { max: Number.POSITIVE_INFINITY, text: "катастрофическое" },
+// Returns an i18n key (see Dict.mmi), not display text.
+const MMI_LEVELS: Array<{ max: number; key: string }> = [
+  { max: 2, key: "notFelt" },
+  { max: 4, key: "weak" },
+  { max: 5, key: "light" },
+  { max: 6, key: "moderate" },
+  { max: 7, key: "strong" },
+  { max: 8, key: "veryStrong" },
+  { max: 9, key: "destructive" },
+  { max: Number.POSITIVE_INFINITY, key: "catastrophic" },
 ];
 
 export function depthOf(event: GeoEvent): number | null {
@@ -58,5 +60,5 @@ export function bearingFromLabel(label: string): number | null {
 }
 
 export function mmiDescriptor(mmi: number): string {
-  return MMI_LEVELS.find((level) => mmi < level.max)?.text ?? "—";
+  return MMI_LEVELS.find((level) => mmi < level.max)?.key ?? "";
 }

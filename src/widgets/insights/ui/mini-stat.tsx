@@ -1,4 +1,5 @@
 import type { StatPanel } from "@/shared/geo";
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 
 const TONE: Record<NonNullable<StatPanel["tone"]>, string> = {
@@ -16,6 +17,7 @@ export function MiniStat({
   onSelect: (id: string) => void;
 }) {
   const { eventId, caption } = panel;
+  const t = useT();
   return (
     <div className="rounded-lg bg-surface-2/40 p-3">
       <div className="text-xs text-muted">{panel.title}</div>
@@ -33,7 +35,7 @@ export function MiniStat({
             type="button"
             onClick={() => onSelect(eventId)}
             className="mt-0.5 block max-w-full truncate text-left text-[11px] text-muted underline-offset-2 transition hover:text-accent hover:underline"
-            title="Показать на карте"
+            title={t.insights.showOnMap}
           >
             {caption}
           </button>

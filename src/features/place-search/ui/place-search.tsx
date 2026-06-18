@@ -1,4 +1,5 @@
 import { type Place, PlaceLabel, placeSearchQuery } from "@/entities/places";
+import { useT } from "@/shared/i18n";
 import { useDebouncedValue } from "@/shared/lib";
 import { useView, useViewActions } from "@/shared/router";
 import { useQuery } from "@tanstack/react-query";
@@ -8,6 +9,7 @@ import { useState } from "react";
 export function PlaceSearch() {
   const { place } = useView();
   const { setPlace } = useViewActions();
+  const t = useT();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const debounced = useDebouncedValue(query);
@@ -41,7 +43,7 @@ export function PlaceSearch() {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          placeholder={place ?? "Найти место…"}
+          placeholder={place ?? t.header.search}
           className="w-full bg-transparent text-sm text-fg placeholder:text-muted focus:outline-none"
         />
         {place && (
@@ -49,7 +51,7 @@ export function PlaceSearch() {
             type="button"
             onClick={() => setPlace(null)}
             className="shrink-0 text-muted transition hover:text-fg"
-            aria-label="Сбросить место"
+            aria-label={t.search.clear}
           >
             <X className="size-4" />
           </button>
@@ -59,7 +61,7 @@ export function PlaceSearch() {
       {showList && (
         <ul className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-2xl">
           {isFetching && results.length === 0 && (
-            <li className="px-3 py-2.5 text-sm text-muted">Поиск…</li>
+            <li className="px-3 py-2.5 text-sm text-muted">{t.search.searching}</li>
           )}
           {results.map((option) => (
             <li key={option.id}>
@@ -73,7 +75,7 @@ export function PlaceSearch() {
             </li>
           ))}
           {!isFetching && results.length === 0 && (
-            <li className="px-3 py-2.5 text-sm text-muted">Ничего не найдено</li>
+            <li className="px-3 py-2.5 text-sm text-muted">{t.search.empty}</li>
           )}
         </ul>
       )}

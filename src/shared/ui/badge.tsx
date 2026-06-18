@@ -9,14 +9,6 @@ const STATUS_COLOR: Record<ConnectionStatus, string> = {
   closed: "bg-critical",
 };
 
-const STATUS_LABEL: Record<ConnectionStatus, string> = {
-  idle: "ожидание",
-  connecting: "подключение",
-  open: "в эфире",
-  reconnecting: "переподключение",
-  closed: "отключено",
-};
-
 export function ConnDot({ status }: { status: ConnectionStatus }) {
   const alive = status === "open" || status === "connecting";
   return (
@@ -32,8 +24,4 @@ export function ConnDot({ status }: { status: ConnectionStatus }) {
       <span className={cn("relative inline-flex h-2 w-2 rounded-full", STATUS_COLOR[status])} />
     </span>
   );
-}
-
-export function connectionLabel(status: ConnectionStatus): string {
-  return STATUS_LABEL[status];
 }

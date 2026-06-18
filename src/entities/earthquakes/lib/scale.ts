@@ -11,14 +11,15 @@ export const MAGNITUDE_LEGEND: LegendBand[] = [
   { from: 8, color: [150, 45, 95], label: "8" },
 ];
 
-const MAGNITUDE_CLASSES: Array<{ max: number; text: string }> = [
-  { max: 2, text: "микро" },
-  { max: 4, text: "слабое" },
-  { max: 5, text: "лёгкое" },
-  { max: 6, text: "умеренное" },
-  { max: 7, text: "сильное" },
-  { max: 8, text: "крупное" },
-  { max: Number.POSITIVE_INFINITY, text: "великое" },
+// Returns an i18n key (see Dict.mag.classes), not display text.
+const MAGNITUDE_CLASSES: Array<{ max: number; key: string }> = [
+  { max: 2, key: "micro" },
+  { max: 4, key: "weak" },
+  { max: 5, key: "light" },
+  { max: 6, key: "moderate" },
+  { max: 7, key: "strong" },
+  { max: 8, key: "major" },
+  { max: Number.POSITIVE_INFINITY, key: "great" },
 ];
 
 export function radiusForMagnitude(magnitude: number): number {
@@ -30,5 +31,5 @@ export function formatMagnitude(magnitude: number): string {
 }
 
 export function magnitudeClass(magnitude: number): string {
-  return MAGNITUDE_CLASSES.find((item) => magnitude < item.max)?.text ?? "—";
+  return MAGNITUDE_CLASSES.find((item) => magnitude < item.max)?.key ?? "";
 }

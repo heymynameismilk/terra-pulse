@@ -18,8 +18,8 @@ describe("formatMagnitude", () => {
 });
 
 describe("magnitudeClass", () => {
-  it("maps magnitude to a class label", () => {
-    expect(magnitudeClass(1)).toBe("микро");
-    expect(magnitudeClass(6.5)).toBe("сильное");
+  it("maps magnitude to a class key", () => {
+    expect(magnitudeClass(1)).toBe("micro");
+    expect(magnitudeClass(6.5)).toBe("strong");
   });
 });

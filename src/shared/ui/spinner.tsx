@@ -1,6 +1,8 @@
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 
 export function Spinner({ className }: { className?: string }) {
+  const t = useT();
   return (
     <span
       className={cn(
@@ -8,7 +10,7 @@ export function Spinner({ className }: { className?: string }) {
         className,
       )}
       role="status"
-      aria-label="Загрузка"
+      aria-label={t.loading.label}
     />
   );
 }

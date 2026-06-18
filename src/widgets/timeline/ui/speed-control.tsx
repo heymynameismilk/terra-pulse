@@ -1,10 +1,12 @@
 import { usePlaybackStore } from "@/features/timeline-replay";
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 import { useState } from "react";
 
 const SPEEDS = [0.1, 0.25, 0.5, 1, 2];
 
 export function SpeedControl() {
+  const t = useT();
   const speed = usePlaybackStore((state) => state.speed);
   const realtime = usePlaybackStore((state) => state.realtime);
   const setSpeed = usePlaybackStore((state) => state.setSpeed);
@@ -16,7 +18,7 @@ export function SpeedControl() {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        aria-label="Скорость"
+        aria-label={t.timeline.speed}
         className="rounded-md px-2 py-1 font-mono text-[11px] text-subtle tabular-nums transition hover:bg-surface-2 hover:text-fg"
       >
         {realtime ? "1:1" : `${speed}×`}
@@ -58,7 +60,7 @@ export function SpeedControl() {
                 realtime ? "text-fg" : "text-muted",
               )}
             >
-              Реалтайм
+              {t.timeline.realtime}
             </button>
           </div>
         </>

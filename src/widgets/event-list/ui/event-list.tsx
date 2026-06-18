@@ -1,5 +1,6 @@
 import type { GeoDataset, GeoEvent, LonLat } from "@/shared/geo";
 import { colorForValue, haversineKm, rgbCss } from "@/shared/geo";
+import { useT } from "@/shared/i18n";
 import { cn, formatDistance, formatRelative, useNow } from "@/shared/lib";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useState } from "react";
@@ -14,6 +15,7 @@ interface EventListProps {
 
 export function EventList({ dataset, events, selectedId, origin, onSelect }: EventListProps) {
   "use no memo";
+  const t = useT();
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
   const now = useNow(30_000);
   const virtualizer = useVirtualizer({
@@ -27,7 +29,7 @@ export function EventList({ dataset, events, selectedId, origin, onSelect }: Eve
     <div ref={setScrollEl} className="min-h-0 flex-1 overflow-auto">
       {events.length === 0 ? (
         <div className="flex h-full items-center justify-center px-4 text-center text-sm text-muted">
-          Нет событий под текущими фильтрами
+          {t.list.empty}
         </div>
       ) : (
         <div className="relative" style={{ height: virtualizer.getTotalSize() }}>

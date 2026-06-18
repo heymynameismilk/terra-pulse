@@ -60,14 +60,15 @@ export function rangeBounds(view: RangeInput): {
   return { sinceMs: now - WINDOW_MS[view.window], untilMs: now };
 }
 
-const PERIOD_LABEL: Record<TimeWindow, string> = {
-  "1h": "За последний час",
-  "6h": "За последние 6 часов",
-  "24h": "За последние 24 часа",
-  "7d": "За последние 7 дней",
-  "30d": "За последние 30 дней",
+const PERIOD_KEY: Record<TimeWindow, string> = {
+  "1h": "h1",
+  "6h": "h6",
+  "24h": "h24",
+  "7d": "d7",
+  "30d": "d30",
 };
 
-export function periodLabel(view: RangeInput): string {
-  return isCustomRange(view) ? "Выбранный диапазон" : PERIOD_LABEL[view.window];
+// Returns an i18n key (see Dict.period), not display text.
+export function periodKey(view: RangeInput): string {
+  return isCustomRange(view) ? "custom" : PERIOD_KEY[view.window];
 }

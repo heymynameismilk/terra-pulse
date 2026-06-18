@@ -2,7 +2,7 @@ export {
   isCustomRange,
   isHistorical,
   isLiveWindow,
-  periodLabel,
+  periodKey,
   rangeBounds,
   SORT_MODES,
   TIME_WINDOWS,

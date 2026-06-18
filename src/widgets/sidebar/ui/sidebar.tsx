@@ -52,11 +52,11 @@ export function Sidebar({
           )}
 
           <div className="mt-auto px-4 py-4 text-[11px] leading-relaxed text-muted">
-            Источники: USGS · EMSC
+            {t.sidebar.sources}: USGS · EMSC
             <br />
-            Геокодинг: Open-Meteo
+            {t.sidebar.geocoding}: Open-Meteo
             <br />
-            Тайлы: CARTO · MapLibre
+            {t.sidebar.tiles}: CARTO · MapLibre
           </div>
         </div>
 

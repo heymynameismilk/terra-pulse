@@ -1,6 +1,7 @@
 import { magTypeInfo } from "@/entities/earthquakes";
 import type { GeoDataset, GeoEvent, LonLat } from "@/shared/geo";
 import { colorForValue, haversineKm, rgbCss } from "@/shared/geo";
+import { useT } from "@/shared/i18n";
 import { formatCoords, formatDistance, formatLocal, formatRelative, useCopy } from "@/shared/lib";
 import { Field, Tooltip } from "@/shared/ui";
 import { Check, Copy, Info, Share2, X } from "lucide-react";
@@ -23,6 +24,7 @@ interface EventDetailProps {
 }
 
 export function EventDetail({ dataset, event, now, origin, onClose }: EventDetailProps) {
+  const t = useT();
   const [lon, lat] = event.coordinates;
   const link = useCopy();
   const coords = useCopy();
@@ -49,7 +51,11 @@ export function EventDetail({ dataset, event, now, origin, onClose }: EventDetai
           <span className="font-mono text-xl font-light text-fg tabular-nums">
             {dataset.formatValue(event.value)}
           </span>
-          {magClass && <span className="text-[11px] text-muted">{magClass}</span>}
+          {magClass && (
+            <span className="text-[11px] text-muted">
+              {t.mag.classes[magClass as keyof typeof t.mag.classes]}
+            </span>
+          )}
           <span className="text-[11px] text-muted">· {formatRelative(event.time, now)}</span>
         </div>
         <div className="flex items-center gap-1.5">
@@ -57,8 +63,8 @@ export function EventDetail({ dataset, event, now, origin, onClose }: EventDetai
             type="button"
             onClick={() => link.copy(window.location.href)}
             className="text-muted transition hover:text-fg"
-            aria-label="Поделиться ссылкой"
-            title={link.copied ? "Ссылка скопирована" : "Скопировать ссылку"}
+            aria-label={t.detail.share}
+            title={link.copied ? t.detail.linkCopied : t.detail.copyLink}
           >
             {link.copied ? <Check className="size-4 text-accent" /> : <Share2 className="size-4" />}
           </button>
@@ -66,7 +72,7 @@ export function EventDetail({ dataset, event, now, origin, onClose }: EventDetai
             type="button"
             onClick={onClose}
             className="text-muted transition hover:text-fg"
-            aria-label="Снять выбор"
+            aria-label={t.detail.deselect}
           >
             <X className="size-4" />
           </button>
@@ -83,14 +89,14 @@ export function EventDetail({ dataset, event, now, origin, onClose }: EventDetai
           {alert && (
             <span
               className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${alert.className}`}
-              title="Уровень тревоги USGS PAGER — оценка возможного ущерба"
+              title={t.detail.pagerTitle}
             >
-              PAGER · {alert.label}
+              PAGER · {t.pager[alertKey as keyof typeof t.pager]}
             </span>
           )}
           {tsunami && (
             <span className="rounded-full bg-critical/20 px-2 py-0.5 text-[10px] font-medium text-critical">
-              угроза цунами
+              {t.detail.tsunami}
             </span>
           )}
         </div>
@@ -99,12 +105,12 @@ export function EventDetail({ dataset, event, now, origin, onClose }: EventDetai
       <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5">
         <div className="flex flex-col gap-0.5">
           <span className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-muted">
-            Координаты
+            {t.detail.coordinates}
             <button
               type="button"
               onClick={() => coords.copy(coordsText)}
-              aria-label="Скопировать координаты"
-              title={coords.copied ? "Скопировано" : "Скопировать координаты"}
+              aria-label={t.detail.copyCoords}
+              title={coords.copied ? t.detail.copied : t.detail.copyCoords}
               className="text-muted transition hover:text-fg"
             >
               {coords.copied ? (
@@ -120,19 +126,21 @@ export function EventDetail({ dataset, event, now, origin, onClose }: EventDetai
             {lonLine}
           </span>
         </div>
-        {depth !== null && <Field label="Глубина" value={`${depth.toFixed(0)} км`} />}
-        {depth !== null && <Field label="Глубина" value={`${depth.toFixed(0)} км`} />}
+        {depth !== null && <Field label={t.detail.depth} value={`${depth.toFixed(0)} км`} />}
         {magType && (
           <div className="flex flex-col gap-0.5">
-            <span className="text-[10px] uppercase tracking-wide text-muted">Тип магнитуды</span>
+            <span className="text-[10px] uppercase tracking-wide text-muted">
+              {t.detail.magType}
+            </span>
             <Tooltip
               side="top"
               label={
                 <div className="max-w-[220px] space-y-1">
                   <p className="text-fg">
-                    {magInfo ? magInfo.desc : `Код типа магнитуды: ${magType}`}
+                    {t.mag.types[magType.toLowerCase() as keyof typeof t.mag.types] ??
+                      `${t.detail.magTypeCode}: ${magType}`}
                   </p>
-                  <p className="text-muted">Другие типы на карте: Mww, Mw, mb, ML, Ms, Md.</p>
+                  <p className="text-muted">{t.detail.otherTypes}</p>
                 </div>
               }
             >
@@ -145,20 +153,16 @@ export function EventDetail({ dataset, event, now, origin, onClose }: EventDetai
         )}
         {mmi !== null && (
           <Field
-            label="Интенсивность"
-            value={`MMI ${mmi.toFixed(0)} · ${mmiDescriptor(mmi)}`}
-            hint="Сила сотрясений на поверхности (шкала Modified Mercalli, I–XII)"
+            label={t.detail.intensity}
+            value={`MMI ${mmi.toFixed(0)} · ${t.mmi[mmiDescriptor(mmi) as keyof typeof t.mmi]}`}
+            hint={t.detail.intensityHint}
           />
         )}
         {felt !== null && (
-          <Field
-            label="Отзывы"
-            value={String(felt)}
-            hint="Сколько людей сообщили, что почувствовали толчок"
-          />
+          <Field label={t.detail.felt} value={String(felt)} hint={t.detail.feltHint} />
         )}
-        <Field label="Местное время" value={formatLocal(event.time)} />
-        {distance !== null && <Field label="От точки" value={formatDistance(distance)} />}
+        <Field label={t.detail.localTime} value={formatLocal(event.time)} />
+        {distance !== null && <Field label={t.detail.fromPoint} value={formatDistance(distance)} />}
       </div>
     </div>
   );
