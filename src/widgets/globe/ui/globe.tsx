@@ -1,11 +1,13 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { usePlaybackStore } from "@/features/timeline-replay";
 import {
+  ATMOSPHERE,
   DEFAULT_VIEW,
   FRESH_WINDOW_MS,
   LIVE_ANIM_WINDOW_MS,
   MAP_STYLE_URL,
   PLACE_VIEW_ZOOM,
+  PLATES_URL,
 } from "@/shared/config";
 import type { GeoDataset, GeoEvent, GeoRenderer, LonLat } from "@/shared/geo";
 import { formatClock, formatCoords, useIsMobile, useNow } from "@/shared/lib";
@@ -40,6 +42,10 @@ interface GlobeMap {
     layers?: Array<{ id: string; type: string; layout?: Record<string, unknown> }>;
   };
   setLayoutProperty: (id: string, name: string, value: unknown) => void;
+  setSky: (sky: unknown) => void;
+  addSource: (id: string, source: unknown) => void;
+  addLayer: (layer: unknown, beforeId?: string) => void;
+  getLayer: (id: string) => unknown;
   project: (lngLat: LonLat) => Screen;
   getZoom: () => number;
   once: (type: string, listener: () => void) => void;
@@ -57,6 +63,28 @@ function localizeLabels(map: GlobeMap) {
       ]);
     }
   }
+}
+
+function firstSymbolLayerId(map: GlobeMap): string | undefined {
+  return map.getStyle().layers?.find((layer) => layer.type === "symbol")?.id;
+}
+
+function addPlateBoundaries(map: GlobeMap) {
+  if (map.getLayer("tectonic-plates")) return;
+  map.addSource("tectonic-plates", { type: "geojson", data: PLATES_URL });
+  map.addLayer(
+    {
+      id: "tectonic-plates",
+      type: "line",
+      source: "tectonic-plates",
+      paint: {
+        "line-color": "#e8a13c",
+        "line-opacity": 0.34,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.5, 3, 1.1, 6, 2],
+      },
+    },
+    firstSymbolLayerId(map),
+  );
 }
 
 function toGlobeMap(map: unknown): GlobeMap {
@@ -213,7 +241,9 @@ export function Globe({
         onLoad={(event) => {
           const map = toGlobeMap(event.target);
           map.setProjection({ type: "globe" });
+          map.setSky(ATMOSPHERE);
           localizeLabels(map);
+          addPlateBoundaries(map);
           map.once("render", () => setReady(true));
         }}
         onDragStart={() => setDragging(true)}
