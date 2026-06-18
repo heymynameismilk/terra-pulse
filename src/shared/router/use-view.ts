@@ -38,6 +38,7 @@ export function useViewActions() {
         window: undefined,
         from: undefined,
         to: undefined,
+        sort: undefined,
       }),
     setPlace: (place: PlaceSelection | null) =>
       update(

@@ -23,6 +23,19 @@ export function isLiveWindow(window: TimeWindow): boolean {
   return LIVE_WINDOWS.has(window);
 }
 
+export const rawSearchSchema = z.object({
+  dataset: z.string().optional().catch(undefined),
+  place: z.string().optional().catch(undefined),
+  lat: z.coerce.number().optional().catch(undefined),
+  lon: z.coerce.number().optional().catch(undefined),
+  minValue: z.coerce.number().optional().catch(undefined),
+  window: z.enum(TIME_WINDOWS).optional().catch(undefined),
+  from: z.coerce.number().optional().catch(undefined),
+  to: z.coerce.number().optional().catch(undefined),
+  sort: z.enum(SORT_MODES).optional().catch(undefined),
+  selected: z.string().optional().catch(undefined),
+});
+
 export const viewSearchSchema = z.object({
   dataset: z.string().catch("earthquakes"),
   place: z.string().optional().catch(undefined),

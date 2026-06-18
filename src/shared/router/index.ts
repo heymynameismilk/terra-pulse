@@ -4,6 +4,7 @@ export {
   isLiveWindow,
   periodKey,
   rangeBounds,
+  rawSearchSchema,
   SORT_MODES,
   TIME_WINDOWS,
   WINDOW_MS,
