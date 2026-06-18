@@ -49,7 +49,7 @@ export function EventFilters() {
         />
       </label>
 
-      {dataset.temporal !== false && (
+      {dataset.timeline != null && (
         <div className="flex flex-col gap-1.5">
           <span className="text-xs uppercase tracking-wide text-muted">{t.filters.period}</span>
           <div className="flex items-stretch gap-1.5">

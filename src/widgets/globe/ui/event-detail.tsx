@@ -31,7 +31,7 @@ export function EventDetail({ dataset, event, now, origin, onClose }: EventDetai
   const [latLine, lonLine] = coordsText.split(", ");
   const cls = dataset.value.classify?.(event.value);
   const model = dataset.buildDetail?.(event);
-  const temporal = dataset.temporal !== false;
+  const temporal = dataset.timeline != null;
 
   return (
     <div className="flex flex-col">

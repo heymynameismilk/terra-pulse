@@ -16,7 +16,7 @@ export function useLiveFeed(dataset: GeoDataset): LiveFeed {
   const view = useView();
   // Static catalogs carry the whole set at once under a stable key, so the
   // time window never triggers a refetch.
-  const temporal = dataset.temporal !== false;
+  const temporal = dataset.timeline != null;
   const live = temporal && !isHistorical(view);
   const rangeKey = !temporal
     ? "static"

@@ -2,6 +2,7 @@ import type { GeoDataset } from "@/shared/geo";
 import { loadEarthquakes } from "../api/backfill";
 import { subscribeEarthquakes } from "../api/seismic-portal";
 import { loadShakeMap } from "../api/shakemap";
+import { resolveEarthquakeLayers } from "../lib/available-layers";
 import { buildEarthquakeDetail } from "../lib/detail";
 import { LAYER_GROUPS } from "../lib/layer-groups";
 import { buildEarthquakeReplaySequence } from "../lib/replay-sequence";
@@ -22,8 +23,9 @@ export const earthquakesDataset: GeoDataset = {
     classify: magnitudeClass,
     legend: MAGNITUDE_LEGEND,
   },
-  realtime: true,
+  timeline: { realtime: true },
   layerGroups: LAYER_GROUPS,
+  resolveLayers: resolveEarthquakeLayers,
   loadBackfill: loadEarthquakes,
   subscribe: subscribeEarthquakes,
   buildStats: buildEarthquakeStats,

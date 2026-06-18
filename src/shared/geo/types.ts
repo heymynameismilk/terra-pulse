@@ -125,17 +125,27 @@ export interface DetailModel {
   bearing?: number | null;
 }
 
+// Presence declares the domain lives on a timeline (period control, time feed,
+// relative time). Absence = a static catalog.
+export interface TimelineCapability {
+  realtime?: boolean;
+}
+
+export interface LayerResolveContext {
+  events: GeoEvent[];
+  now: number;
+  selection: unknown;
+}
+
 export interface GeoDataset {
   id: string;
   title: string;
   subtitle: string;
   accent: string;
   value: ValueAxis;
-  realtime: boolean;
-  // Whether events live on a timeline. false = a static catalog (no period
-  // control, no live feed/pill, listed by value instead of time).
-  temporal?: boolean;
+  timeline?: TimelineCapability;
   layerGroups?: LayerGroup[];
+  resolveLayers?: (ctx: LayerResolveContext) => string[];
   loadBackfill: (params: BackfillParams) => Promise<GeoEvent[]>;
   subscribe?: (handlers: FeedHandlers) => () => void;
   buildStats: (events: GeoEvent[], ctx: StatsContext) => StatPanel[];

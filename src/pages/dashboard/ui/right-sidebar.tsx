@@ -32,7 +32,7 @@ export function RightSidebar({
   const { sort } = useView();
   const { setSort } = useViewActions();
   const t = useT();
-  const temporal = dataset.temporal !== false;
+  const temporal = dataset.timeline != null;
   const sortValue = temporal ? sort : sort === "newest" ? "strongest" : sort;
 
   const feedControls = (

@@ -10,6 +10,7 @@ export type {
   GeoRenderer,
   LayerContext,
   LayerGroup,
+  LayerResolveContext,
   LegendBand,
   LonLat,
   ReplayContext,
@@ -18,6 +19,7 @@ export type {
   StatPanel,
   StatsContext,
   StatTrend,
+  TimelineCapability,
   ValueAxis,
 } from "./types";
 export { haversineKm } from "./math";

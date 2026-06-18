@@ -7,7 +7,6 @@ import {
   usePlaybackStore,
   useReplayDriver,
 } from "@/features/timeline-replay";
-import { LIVE_ANIM_WINDOW_MS } from "@/shared/config";
 import type { GeoDataset } from "@/shared/geo";
 import { useT } from "@/shared/i18n";
 import { cn, useIsMobile, useNow } from "@/shared/lib";
@@ -50,7 +49,7 @@ export function DashboardContent({
   const origin = useOrigin();
   const now = useNow(60_000);
 
-  const temporal = dataset.temporal !== false;
+  const temporal = dataset.timeline != null;
   const custom = from !== undefined && to !== undefined;
   const sinceMs = custom ? from : now - WINDOW_MS[window];
   const untilMs = custom ? to : now;
@@ -67,16 +66,12 @@ export function DashboardContent({
   const selectedEvent = selected ? (events.find((event) => event.id === selected) ?? null) : null;
   const selection = useSelection(dataset, selectedEvent);
 
-  const hasContours = ((selection as { features?: unknown[] } | null)?.features?.length ?? 0) > 0;
   const availableKey = useMemo(() => {
-    const ids: string[] = ["plates"];
-    if (hasContours) ids.push("shakemap");
-    if (
-      visible.some((e) => now - e.time >= 0 && now - e.time < LIVE_ANIM_WINDOW_MS && e.value >= 3.5)
-    )
-      ids.push("shockwave");
+    const ids = dataset.resolveLayers
+      ? dataset.resolveLayers({ events: visible, now, selection })
+      : (dataset.layerGroups?.map((group) => group.id) ?? []);
     return ids.join(",");
-  }, [visible, now, hasContours]);
+  }, [dataset, visible, now, selection]);
 
   useEffect(() => {
     setAvailableLayers(new Set(availableKey ? availableKey.split(",") : []));

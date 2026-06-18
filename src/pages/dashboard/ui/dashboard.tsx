@@ -35,7 +35,7 @@ export function DashboardPage() {
         <img src="/globe.svg" alt="" className="size-7" />
         <h1 className="min-w-0 truncate text-sm font-semibold text-fg">Terra Pulse</h1>
         <p className="pointer-events-none absolute left-1/2 -translate-x-1/2 truncate text-base font-medium text-fg max-md:hidden">
-          {dataset.temporal === false
+          {dataset.timeline == null
             ? (t.datasets[dataset.id as keyof typeof t.datasets]?.title ?? dataset.title)
             : t.period[periodKey(view) as keyof typeof t.period]}
         </p>

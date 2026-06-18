@@ -11,7 +11,7 @@ export function ConnectionPill() {
   const dataset = useActiveDataset();
   const { status, received } = useLiveStatus();
 
-  if (dataset.temporal === false) return null;
+  if (dataset.timeline == null) return null;
 
   if (isHistorical(view)) {
     const label = isCustomRange(view)

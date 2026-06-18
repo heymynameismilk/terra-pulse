@@ -17,7 +17,7 @@ export function HoverTooltip({ dataset, event, now, origin, x, y }: HoverTooltip
   const color = rgbCss(colorForValue(event.value, dataset.value.legend));
 
   const meta: string[] = [];
-  if (dataset.temporal !== false) meta.push(formatRelative(event.time, now));
+  if (dataset.timeline != null) meta.push(formatRelative(event.time, now));
   if (depth !== null) meta.push(`${depth.toFixed(0)} км`);
   if (distance !== null) meta.push(formatDistance(distance));
 

@@ -16,8 +16,6 @@ export const volcanoesDataset: GeoDataset = {
     format: formatElevation,
     legend: ELEVATION_LEGEND,
   },
-  realtime: false,
-  temporal: false,
   layerGroups: [{ id: "plates", layerIds: ["tectonic-plates"] }],
   loadBackfill: loadVolcanoes,
   loadArticle: loadVolcanoArticle,

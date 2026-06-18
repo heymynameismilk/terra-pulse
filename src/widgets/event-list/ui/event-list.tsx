@@ -58,7 +58,7 @@ export function EventList({ dataset, events, selectedId, origin, onSelect }: Eve
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-fg">{event.label}</span>
-                  {dataset.temporal !== false && (
+                  {dataset.timeline != null && (
                     <span className="block text-xs text-muted">
                       {formatRelative(event.time, now)}
                     </span>

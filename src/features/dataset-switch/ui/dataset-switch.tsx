@@ -35,7 +35,7 @@ export function DatasetSwitch() {
               </span>
               <span className="text-xs text-muted">{meta?.subtitle ?? dataset.subtitle}</span>
             </span>
-            {dataset.realtime && (
+            {dataset.timeline?.realtime && (
               <Radio className={cn("size-3.5 shrink-0", active ? "text-accent" : "text-muted")} />
             )}
           </button>

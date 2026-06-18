@@ -54,7 +54,7 @@ export function MobilePanel({
   const { sort } = useView();
   const { setSort } = useViewActions();
   const [tab, setTab] = useState<Tab | null>(null);
-  const temporal = dataset.temporal !== false;
+  const temporal = dataset.timeline != null;
   const sortValue = temporal ? sort : sort === "newest" ? "strongest" : sort;
 
   const lastSel = useRef<string | null>(null);
