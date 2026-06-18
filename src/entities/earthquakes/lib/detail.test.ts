@@ -28,7 +28,6 @@ describe("buildEarthquakeDetail", () => {
     const model = buildEarthquakeDetail(makeEvent({}));
     expect(model.bearing).toBeNull();
     expect(model.badges).toBeUndefined();
-    // only the local-time field remains
     expect(model.fields).toHaveLength(1);
   });
 });

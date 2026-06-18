@@ -1,7 +1,6 @@
 import { LIVE_ANIM_WINDOW_MS } from "@/shared/config";
 import type { LayerResolveContext } from "@/shared/geo";
 
-// Which earthquake layer groups currently have data to show.
 export function resolveEarthquakeLayers({ events, now, selection }: LayerResolveContext): string[] {
   const ids = ["plates"];
   const hasContours = ((selection as { features?: unknown[] } | null)?.features?.length ?? 0) > 0;

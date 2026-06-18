@@ -17,8 +17,6 @@ export interface PointLayerOptions {
   strokeColor?: Color;
 }
 
-// Shared base for any point dataset: a pickable scatter of events plus a white
-// ring on the selected one. Domains add their own extras around it.
 export function buildPointLayers(
   events: GeoEvent[],
   ctx: LayerContext,

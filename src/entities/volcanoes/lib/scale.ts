@@ -1,6 +1,5 @@
 import type { LegendBand } from "@/shared/geo";
 
-// value = elevation in km.
 export const ELEVATION_LEGEND: LegendBand[] = [
   { from: 0, color: [120, 124, 130], label: "—" },
   { from: 1, color: [150, 132, 110], label: "1k" },

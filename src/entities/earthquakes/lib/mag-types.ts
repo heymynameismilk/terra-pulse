@@ -2,7 +2,6 @@ export interface MagTypeInfo {
   label: string;
 }
 
-// Display labels only; descriptions live in i18n (Dict.mag.types, keyed by code).
 export const MAG_TYPE_INFO: Record<string, MagTypeInfo> = {
   mww: { label: "Mww" },
   mwc: { label: "Mwc" },

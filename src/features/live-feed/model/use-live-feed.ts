@@ -15,13 +15,9 @@ export interface LiveFeed {
 
 export function useLiveFeed(dataset: GeoDataset): LiveFeed {
   const view = useView();
-  // Static catalogs carry the whole set at once under a stable key, so the
-  // time window never triggers a refetch.
   const locale = useLocale((state) => state.locale);
   const temporal = dataset.timeline != null;
   const live = temporal && !isHistorical(view);
-  // Static catalogs label themselves in the active locale, so it is part of
-  // their cache key; the set itself never changes, so it never goes stale.
   const rangeKey = !temporal
     ? `static:${locale}`
     : isCustomRange(view)

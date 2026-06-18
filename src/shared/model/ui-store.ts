@@ -1,7 +1,5 @@
 import { create } from "zustand";
 
-// Ephemeral shell UI state shared across the globe, sidebars and mobile panel.
-// (Bookmarkable state — dataset, filters, selection — lives in the URL instead.)
 interface UiState {
   leftOpen: boolean;
   rightOpen: boolean;

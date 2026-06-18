@@ -23,8 +23,6 @@ export function useT(): Dict {
   return DICTS[useLocale((state) => state.locale)];
 }
 
-// Non-hook dictionary access for domain code that composes strings outside React
-// (call it from a component that subscribes to the locale so it re-renders).
 export function dict(locale: Locale): Dict {
   return DICTS[locale];
 }

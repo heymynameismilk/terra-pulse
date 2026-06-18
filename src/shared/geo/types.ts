@@ -92,8 +92,6 @@ export interface EventArticle {
   thumbnail?: string;
 }
 
-// The domain's primary scalar: drives the filter slider, legend and value
-// formatting. classify is an optional localized qualifier (e.g. "strong").
 export interface ValueAxis {
   label: string;
   min: number;
@@ -104,8 +102,6 @@ export interface ValueAxis {
   legend: LegendBand[];
 }
 
-// A toggleable group of deck/map layers owned by a dataset. Label/desc come
-// from i18n (Dict.layers, keyed by id).
 export interface LayerGroup {
   id: string;
   layerIds: string[];
@@ -117,16 +113,12 @@ export interface DetailField {
   hint?: string;
 }
 
-// The domain-specific body of the event card (everything beyond the shared
-// frame of value + name + coordinates + distance + article).
 export interface DetailModel {
   fields: DetailField[];
   badges?: Array<{ text: string; tone?: "warning" | "critical" }>;
   bearing?: number | null;
 }
 
-// Presence declares the domain lives on a timeline (period control, time feed,
-// relative time). Absence = a static catalog.
 export interface TimelineCapability {
   realtime?: boolean;
 }

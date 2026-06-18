@@ -3,8 +3,6 @@ import { useLocale } from "@/shared/i18n";
 
 const ENDPOINT = "https://query.wikidata.org/sparql";
 
-// geoGlobe = wd:Q2 (Earth) excludes extraterrestrial volcanoes (Mars, the Moon…).
-// Labels follow the UI locale (with the other language as fallback).
 function buildQuery(locale: string): string {
   const langs = locale === "ru" ? "ru,en" : "en,ru";
   return `SELECT ?item ?itemLabel ?lat ?lon ?elev ?sitelinks ?en ?ru WHERE {

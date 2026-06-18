@@ -9,10 +9,8 @@ export const ENDPOINTS = {
 
 export const MAP_STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 
-// Vendored Peter Bird (2002) plate boundaries — quakes trace these seams.
 export const PLATES_URL = "/tectonic-plates.json";
 
-// Globe atmosphere: a graded halo so the planet reads as a body in space.
 export const ATMOSPHERE = {
   "sky-color": "#16243f",
   "sky-horizon-blend": 0.6,

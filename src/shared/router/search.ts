@@ -68,7 +68,6 @@ const PERIOD_KEY: Record<TimeWindow, string> = {
   "30d": "d30",
 };
 
-// Returns an i18n key (see Dict.period), not display text.
 export function periodKey(view: RangeInput): string {
   return isCustomRange(view) ? "custom" : PERIOD_KEY[view.window];
 }

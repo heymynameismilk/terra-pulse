@@ -30,9 +30,6 @@ export function useViewActions() {
     });
 
   return {
-    // Filters are domain-specific (the value axis means magnitude vs
-    // elevation, and a static catalog has no time window), so drop them when
-    // switching datasets — the URL keeps only what applies to the new domain.
     setDataset: (dataset: string) =>
       update({
         dataset,
