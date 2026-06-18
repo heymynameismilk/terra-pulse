@@ -6,12 +6,25 @@ import { ExternalLink } from "lucide-react";
 export function EventArticleCard({ dataset, event }: { dataset: GeoDataset; event: GeoEvent }) {
   const locale = useLocale((state) => state.locale);
   const t = useT();
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["article", dataset.id, event.id, locale],
     queryFn: ({ signal }) => dataset.loadArticle?.(event, locale, signal) ?? null,
     enabled: Boolean(dataset.loadArticle),
     staleTime: Number.POSITIVE_INFINITY,
   });
+
+  if (isLoading) {
+    return (
+      <div className="mt-3 flex animate-pulse gap-3 rounded-lg border border-line bg-surface-2/40 p-2.5">
+        <div className="size-16 shrink-0 rounded-md bg-line/60" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-1">
+          <div className="h-2 w-full rounded bg-line/60" />
+          <div className="h-2 w-4/5 rounded bg-line/60" />
+          <div className="h-2 w-2/3 rounded bg-line/60" />
+        </div>
+      </div>
+    );
+  }
 
   if (!data) return null;
 

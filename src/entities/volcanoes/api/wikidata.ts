@@ -2,10 +2,16 @@ import type { BackfillParams, EventArticle, GeoEvent } from "@/shared/geo";
 
 const ENDPOINT = "https://query.wikidata.org/sparql";
 
-const QUERY = `SELECT ?item ?itemLabel ?coord ?elev ?sitelinks ?en ?ru WHERE {
+// geoGlobe = wd:Q2 (Earth) excludes extraterrestrial volcanoes (Mars, the Moon…).
+const QUERY = `SELECT ?item ?itemLabel ?lat ?lon ?elev ?sitelinks ?en ?ru WHERE {
   ?item wdt:P31 wd:Q8072 ;
-        wdt:P625 ?coord ;
         wikibase:sitelinks ?sitelinks .
+  ?item p:P625 ?coordStmt.
+  ?coordStmt psv:P625 ?coordNode.
+  ?coordNode wikibase:geoGlobe ?globe ;
+             wikibase:geoLatitude ?lat ;
+             wikibase:geoLongitude ?lon.
+  FILTER(?globe = wd:Q2)
   OPTIONAL { ?item wdt:P2044 ?elev. }
   OPTIONAL { ?enArt schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?en. }
   OPTIONAL { ?ruArt schema:about ?item ; schema:isPartOf <https://ru.wikipedia.org/> ; schema:name ?ru. }
@@ -22,19 +28,12 @@ interface Cell {
 interface Binding {
   item: Cell;
   itemLabel: Cell;
-  coord: Cell;
+  lat: Cell;
+  lon: Cell;
   elev?: Cell;
   sitelinks: Cell;
   en?: Cell;
   ru?: Cell;
-}
-
-function parsePoint(wkt: string): [number, number] | null {
-  const match = /Point\(([-\d.eE]+) ([-\d.eE]+)\)/.exec(wkt);
-  if (!match) return null;
-  const lon = Number(match[1]);
-  const lat = Number(match[2]);
-  return Number.isFinite(lon) && Number.isFinite(lat) ? [lon, lat] : null;
 }
 
 export async function loadVolcanoes({ signal }: BackfillParams): Promise<GeoEvent[]> {
@@ -50,15 +49,16 @@ export async function loadVolcanoes({ signal }: BackfillParams): Promise<GeoEven
   const events: GeoEvent[] = [];
   const seen = new Set<string>();
   for (const row of json.results.bindings) {
-    const coordinates = parsePoint(row.coord.value);
-    if (!coordinates) continue;
+    const lat = Number(row.lat.value);
+    const lon = Number(row.lon.value);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
     const id = row.item.value.split("/").pop();
     if (!id || seen.has(id)) continue;
     seen.add(id);
     const elevation = row.elev ? Number(row.elev.value) : null;
     events.push({
       id,
-      coordinates,
+      coordinates: [lon, lat],
       time: now,
       value: elevation && elevation > 0 ? elevation / 1000 : 0,
       label: row.itemLabel.value,
