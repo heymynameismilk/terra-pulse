@@ -85,6 +85,13 @@ export interface FeedHandlers {
   onStatus: (status: ConnectionStatus) => void;
 }
 
+export interface EventArticle {
+  title: string;
+  extract: string;
+  url: string;
+  thumbnail?: string;
+}
+
 export interface GeoDataset {
   id: string;
   title: string;
@@ -99,6 +106,11 @@ export interface GeoDataset {
   subscribe?: (handlers: FeedHandlers) => () => void;
   buildStats: (events: GeoEvent[], ctx: StatsContext) => StatPanel[];
   loadSelection?: (event: GeoEvent, signal?: AbortSignal) => Promise<unknown>;
+  loadArticle?: (
+    event: GeoEvent,
+    locale: string,
+    signal?: AbortSignal,
+  ) => Promise<EventArticle | null>;
   buildReplaySequence?: (main: GeoEvent, events: GeoEvent[]) => GeoEvent[];
   loadRenderer?: () => Promise<GeoRenderer>;
 }

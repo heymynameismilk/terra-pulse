@@ -10,6 +10,7 @@ import {
   PLATES_URL,
 } from "@/shared/config";
 import type { GeoDataset, GeoEvent, GeoRenderer, LonLat } from "@/shared/geo";
+import { useLocale } from "@/shared/i18n";
 import { formatClock, formatCoords, useIsMobile, useNow } from "@/shared/lib";
 import { useEffect, useRef, useState } from "react";
 import MapGL, { type MapRef, type ViewStateChangeEvent } from "react-map-gl/maplibre";
@@ -53,12 +54,12 @@ interface GlobeMap {
   flyTo: (options: { center: LonLat; zoom?: number; duration?: number }) => void;
 }
 
-function localizeLabels(map: GlobeMap) {
+function localizeLabels(map: GlobeMap, locale: string) {
   for (const layer of map.getStyle().layers ?? []) {
     if (layer.type === "symbol" && layer.layout && "text-field" in layer.layout) {
       map.setLayoutProperty(layer.id, "text-field", [
         "coalesce",
-        ["get", "name:ru"],
+        ["get", `name:${locale}`],
         ["get", "name"],
       ]);
     }
@@ -115,6 +116,7 @@ export function Globe({
 }: GlobeProps) {
   const mapRef = useRef<MapRef>(null);
   const isMobile = useIsMobile();
+  const locale = useLocale((state) => state.locale);
   const playheadMs = usePlaybackStore((state) => state.playheadMs);
   const [ready, setReady] = useState(false);
   const [renderer, setRenderer] = useState<GeoRenderer | null>(null);
@@ -147,6 +149,11 @@ export function Globe({
       hiddenLayers.has("tectonic-plates") ? "none" : "visible",
     );
   }, [hiddenLayers, ready]);
+
+  useEffect(() => {
+    const map = rawMap(mapRef.current);
+    if (map && ready) localizeLabels(map, locale);
+  }, [locale, ready]);
 
   useEffect(() => {
     if (!origin) return;
@@ -252,7 +259,7 @@ export function Globe({
           const map = toGlobeMap(event.target);
           map.setProjection({ type: "globe" });
           map.setSky(ATMOSPHERE);
-          localizeLabels(map);
+          localizeLabels(map, locale);
           addPlateBoundaries(map);
           map.once("render", () => setReady(true));
         }}

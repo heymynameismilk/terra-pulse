@@ -1,3 +1,4 @@
+import { DatasetSwitch } from "@/features/dataset-switch";
 import { EventFilters } from "@/features/event-filters";
 import { LayersPanel } from "@/features/layers-panel";
 import type { GeoDataset, GeoEvent, LonLat } from "@/shared/geo";
@@ -89,6 +90,10 @@ export function MobilePanel({
 
           {tab === "filters" && (
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-3">
+              <section className="space-y-2">
+                <h3 className="text-xs uppercase tracking-wide text-muted">{t.sidebar.datasets}</h3>
+                <DatasetSwitch />
+              </section>
               {availableLayers.size > 0 && (
                 <section className="space-y-2">
                   <h3 className="text-xs uppercase tracking-wide text-muted">{t.sidebar.layers}</h3>

@@ -1,3 +1,4 @@
+import { DatasetSwitch } from "@/features/dataset-switch";
 import { EventFilters } from "@/features/event-filters";
 import { LayersPanel } from "@/features/layers-panel";
 import { useT } from "@/shared/i18n";
@@ -37,6 +38,10 @@ export function Sidebar({
         )}
       >
         <div className="flex h-full flex-col overflow-y-auto">
+          <CollapsibleSection title={t.sidebar.datasets}>
+            <DatasetSwitch />
+          </CollapsibleSection>
+
           <CollapsibleSection title={t.sidebar.filters}>
             <EventFilters />
           </CollapsibleSection>

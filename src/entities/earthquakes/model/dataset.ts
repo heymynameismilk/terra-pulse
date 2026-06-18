@@ -11,7 +11,7 @@ export const earthquakesDataset: GeoDataset = {
   title: "Сейсмическая активность",
   subtitle: "Землетрясения M2.5+ за последние 24 часа",
   accent: "#4c8dff",
-  valueLabel: "Магнитуда",
+  valueLabel: "magnitude",
   formatValue: formatMagnitude,
   classifyValue: magnitudeClass,
   legend: MAGNITUDE_LEGEND,

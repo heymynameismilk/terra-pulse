@@ -31,7 +31,8 @@ export function EventFilters() {
       <label className="flex flex-col gap-2">
         <span className="flex items-center justify-between">
           <span className="text-xs uppercase tracking-wide text-muted">
-            {t.mag.valueLabel} {t.filters.from}
+            {t.value[dataset.valueLabel as keyof typeof t.value] ?? dataset.valueLabel}{" "}
+            {t.filters.from}
           </span>
           <span className="font-mono text-sm text-fg tabular-nums">
             {dataset.formatValue(minValue)}

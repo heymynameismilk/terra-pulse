@@ -1,6 +1,7 @@
 export type {
   BackfillParams,
   ConnectionStatus,
+  EventArticle,
   FeedHandlers,
   GeoDataset,
   GeoEvent,

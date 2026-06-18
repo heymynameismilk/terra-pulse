@@ -13,6 +13,7 @@ export const en: Dict = {
     event: "Event",
   },
   sidebar: {
+    datasets: "Datasets",
     filters: "Filters",
     layers: "Layers",
     summary: "Summary",
@@ -48,6 +49,10 @@ export const en: Dict = {
     unavailable: "Geolocation unavailable",
     failed: "Could not determine your location",
     myLocation: "My location",
+  },
+  value: {
+    magnitude: "Magnitude",
+    elevation: "Elevation",
   },
   filters: {
     from: "from",
@@ -125,6 +130,7 @@ export const en: Dict = {
     tsunami: "tsunami threat",
     share: "Share link",
     km: "km",
+    readMore: "Read more on Wikipedia",
   },
   event: {
     playSeries: "Play series",
@@ -190,6 +196,16 @@ export const en: Dict = {
     veryStrong: "very strong",
     destructive: "destructive",
     catastrophic: "catastrophic",
+  },
+  datasets: {
+    earthquakes: {
+      title: "Seismic activity",
+      subtitle: "Earthquakes M2.5+ over 24h",
+    },
+    volcanoes: {
+      title: "Volcanoes",
+      subtitle: "Volcanoes from Wikidata",
+    },
   },
   region: {
     unknown: "Unknown region",

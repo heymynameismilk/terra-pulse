@@ -11,6 +11,7 @@ export const ru = {
     event: "Событие",
   },
   sidebar: {
+    datasets: "Наборы данных",
     filters: "Фильтры",
     layers: "Слои",
     summary: "Сводка",
@@ -46,6 +47,10 @@ export const ru = {
     unavailable: "Геолокация недоступна",
     failed: "Не удалось определить местоположение",
     myLocation: "Моё местоположение",
+  },
+  value: {
+    magnitude: "Магнитуда",
+    elevation: "Высота",
   },
   filters: {
     from: "от",
@@ -123,6 +128,7 @@ export const ru = {
     tsunami: "угроза цунами",
     share: "Поделиться ссылкой",
     km: "км",
+    readMore: "Подробнее на Wikipedia",
   },
   event: {
     playSeries: "Проиграть серию",
@@ -188,6 +194,16 @@ export const ru = {
     veryStrong: "очень сильное",
     destructive: "разрушительное",
     catastrophic: "катастрофическое",
+  },
+  datasets: {
+    earthquakes: {
+      title: "Сейсмическая активность",
+      subtitle: "Землетрясения M2.5+ за 24 часа",
+    },
+    volcanoes: {
+      title: "Вулканы мира",
+      subtitle: "Вулканы по данным Wikidata",
+    },
   },
   region: {
     unknown: "Неизвестный регион",

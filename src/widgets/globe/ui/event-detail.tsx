@@ -14,6 +14,7 @@ import {
   stringProp,
 } from "../lib/event-props";
 import { CompassArrow } from "./compass-arrow";
+import { EventArticleCard } from "./event-article-card";
 
 interface EventDetailProps {
   dataset: GeoDataset;
@@ -164,6 +165,8 @@ export function EventDetail({ dataset, event, now, origin, onClose }: EventDetai
         <Field label={t.detail.localTime} value={formatLocal(event.time)} />
         {distance !== null && <Field label={t.detail.fromPoint} value={formatDistance(distance)} />}
       </div>
+
+      {dataset.loadArticle && <EventArticleCard dataset={dataset} event={event} />}
     </div>
   );
 }
