@@ -2,10 +2,10 @@ import type { GeoDataset, GeoEvent, LonLat } from "@/shared/geo";
 import { useT } from "@/shared/i18n";
 import { cn, formatCount } from "@/shared/lib";
 import { useUiStore } from "@/shared/model";
-import { type SortMode, useView, useViewActions } from "@/shared/router";
 import { CollapsibleSection, SidebarHandle } from "@/shared/ui";
 import { EventList } from "@/widgets/event-list";
 import { Insights } from "@/widgets/insights";
+import { SortSelect } from "./sort-select";
 
 interface RightSidebarProps {
   dataset: GeoDataset;
@@ -26,31 +26,17 @@ export function RightSidebar({
   untilMs,
   onSelect,
 }: RightSidebarProps) {
-  const { sort } = useView();
-  const { setSort } = useViewActions();
   const t = useT();
   const open = useUiStore((state) => state.rightOpen);
   const onToggle = useUiStore((state) => state.toggleRight);
   const temporal = dataset.timeline != null;
-  const sortValue = temporal ? sort : sort === "newest" ? "strongest" : sort;
 
   const feedControls = (
     <div className="flex items-center gap-2">
       <span className="font-mono text-xs text-muted tabular-nums">
         {formatCount(visible.length)}
       </span>
-      <select
-        value={sortValue}
-        onChange={(event) => setSort(event.target.value as SortMode)}
-        className="rounded-md border border-line bg-surface-2 px-2 py-1 text-[11px] text-subtle outline-none transition hover:text-fg"
-        aria-label={t.sort.aria}
-      >
-        {temporal && <option value="newest">{t.sort.newest}</option>}
-        <option value="strongest">{t.sort.strongest}</option>
-        <option value="nearest" disabled={!origin}>
-          {t.sort.nearest}
-        </option>
-      </select>
+      <SortSelect temporal={temporal} origin={origin} />
     </div>
   );
 

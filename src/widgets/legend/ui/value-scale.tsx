@@ -3,7 +3,7 @@ import { rgbCss } from "@/shared/geo";
 import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 
-export function MagnitudeScale({
+export function ValueScale({
   dataset,
   className,
 }: {

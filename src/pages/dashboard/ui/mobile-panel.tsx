@@ -5,12 +5,12 @@ import type { GeoDataset, GeoEvent, LonLat } from "@/shared/geo";
 import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 import { useUiStore } from "@/shared/model";
-import { type SortMode, useView, useViewActions } from "@/shared/router";
 import { EventList } from "@/widgets/event-list";
 import { EventDetail } from "@/widgets/globe";
 import { Insights } from "@/widgets/insights";
 import { List, PieChart, Play, SlidersHorizontal, Waypoints } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { SortSelect } from "./sort-select";
 
 type Tab = "filters" | "summary" | "feed" | "event";
 
@@ -46,12 +46,9 @@ export function MobilePanel({
   onSelect,
 }: MobilePanelProps) {
   const t = useT();
-  const { sort } = useView();
-  const { setSort } = useViewActions();
   const hasLayers = useUiStore((state) => state.availableLayers.size > 0);
   const [tab, setTab] = useState<Tab | null>(null);
   const temporal = dataset.timeline != null;
-  const sortValue = temporal ? sort : sort === "newest" ? "strongest" : sort;
 
   const lastSel = useRef<string | null>(null);
   useEffect(() => {
@@ -121,18 +118,7 @@ export function MobilePanel({
           {tab === "feed" && (
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="flex items-center justify-end px-3 py-2">
-                <select
-                  value={sortValue}
-                  onChange={(event) => setSort(event.target.value as SortMode)}
-                  className="rounded-md border border-line bg-surface-2 px-2 py-1 text-[11px] text-subtle outline-none"
-                  aria-label={t.sort.aria}
-                >
-                  {temporal && <option value="newest">{t.sort.newest}</option>}
-                  <option value="strongest">{t.sort.strongest}</option>
-                  <option value="nearest" disabled={!origin}>
-                    {t.sort.nearest}
-                  </option>
-                </select>
+                <SortSelect temporal={temporal} origin={origin} />
               </div>
               <EventList
                 dataset={dataset}
