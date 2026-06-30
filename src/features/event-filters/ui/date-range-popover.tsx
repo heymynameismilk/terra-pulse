@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 import { useView, useViewActions } from "@/shared/router";
 import { CalendarRange, X } from "lucide-react";
@@ -10,6 +11,7 @@ const DATE_INPUT =
 export function DateRangePopover() {
   const { from, to } = useView();
   const { setRange } = useViewActions();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [fromStr, setFromStr] = useState(toInput(from));
   const [toStr, setToStr] = useState(toInput(to));
@@ -39,8 +41,8 @@ export function DateRangePopover() {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        aria-label="Свой диапазон дат"
-        title="Свой диапазон дат"
+        aria-label={t.dateRange.title}
+        title={t.dateRange.title}
         className={cn(
           "flex h-full w-9 items-center justify-center rounded-lg border transition",
           custom
@@ -62,14 +64,16 @@ export function DateRangePopover() {
           />
           <div className="absolute right-0 z-40 mt-2 w-60 rounded-xl border border-line bg-surface p-3 shadow-2xl">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs uppercase tracking-wide text-muted">Свой диапазон</span>
+              <span className="text-xs uppercase tracking-wide text-muted">
+                {t.dateRange.label}
+              </span>
               {custom && (
                 <button
                   type="button"
                   onClick={reset}
                   className="flex items-center gap-0.5 text-[11px] text-muted transition hover:text-fg"
                 >
-                  <X className="size-3" /> сброс
+                  <X className="size-3" /> {t.dateRange.reset}
                 </button>
               )}
             </div>
@@ -80,7 +84,7 @@ export function DateRangePopover() {
                 max={toStr || undefined}
                 onChange={(event) => setFromStr(event.target.value)}
                 className={DATE_INPUT}
-                aria-label="Дата от"
+                aria-label={t.dateRange.dateFrom}
               />
               <span className="text-muted">—</span>
               <input
@@ -89,7 +93,7 @@ export function DateRangePopover() {
                 min={fromStr || undefined}
                 onChange={(event) => setToStr(event.target.value)}
                 className={DATE_INPUT}
-                aria-label="Дата до"
+                aria-label={t.dateRange.dateTo}
               />
             </div>
             <button
@@ -98,7 +102,7 @@ export function DateRangePopover() {
               disabled={!fromStr || !toStr}
               className="mt-2 w-full rounded-md border border-line bg-surface-2 py-1 text-[11px] text-subtle transition hover:text-fg disabled:opacity-50"
             >
-              Применить
+              {t.dateRange.apply}
             </button>
           </div>
         </>

@@ -23,6 +23,19 @@ export function isLiveWindow(window: TimeWindow): boolean {
   return LIVE_WINDOWS.has(window);
 }
 
+export const rawSearchSchema = z.object({
+  dataset: z.string().optional().catch(undefined),
+  place: z.string().optional().catch(undefined),
+  lat: z.coerce.number().optional().catch(undefined),
+  lon: z.coerce.number().optional().catch(undefined),
+  minValue: z.coerce.number().optional().catch(undefined),
+  window: z.enum(TIME_WINDOWS).optional().catch(undefined),
+  from: z.coerce.number().optional().catch(undefined),
+  to: z.coerce.number().optional().catch(undefined),
+  sort: z.enum(SORT_MODES).optional().catch(undefined),
+  selected: z.string().optional().catch(undefined),
+});
+
 export const viewSearchSchema = z.object({
   dataset: z.string().catch("earthquakes"),
   place: z.string().optional().catch(undefined),
@@ -60,14 +73,14 @@ export function rangeBounds(view: RangeInput): {
   return { sinceMs: now - WINDOW_MS[view.window], untilMs: now };
 }
 
-const PERIOD_LABEL: Record<TimeWindow, string> = {
-  "1h": "За последний час",
-  "6h": "За последние 6 часов",
-  "24h": "За последние 24 часа",
-  "7d": "За последние 7 дней",
-  "30d": "За последние 30 дней",
+const PERIOD_KEY: Record<TimeWindow, string> = {
+  "1h": "h1",
+  "6h": "h6",
+  "24h": "h24",
+  "7d": "d7",
+  "30d": "d30",
 };
 
-export function periodLabel(view: RangeInput): string {
-  return isCustomRange(view) ? "Выбранный диапазон" : PERIOD_LABEL[view.window];
+export function periodKey(view: RangeInput): string {
+  return isCustomRange(view) ? "custom" : PERIOD_KEY[view.window];
 }

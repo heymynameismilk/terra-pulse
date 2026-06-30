@@ -1,7 +1,6 @@
 import type { GeoDataset, GeoEvent, LonLat } from "@/shared/geo";
-import { colorForValue, haversineKm, rgbCss } from "@/shared/geo";
+import { colorForValue, depthOf, haversineKm, rgbCss } from "@/shared/geo";
 import { formatDistance, formatRelative } from "@/shared/lib";
-import { depthOf } from "../lib/event-props";
 
 interface HoverTooltipProps {
   dataset: GeoDataset;
@@ -15,7 +14,12 @@ interface HoverTooltipProps {
 export function HoverTooltip({ dataset, event, now, origin, x, y }: HoverTooltipProps) {
   const distance = origin ? haversineKm(origin, event.coordinates) : null;
   const depth = depthOf(event);
-  const color = rgbCss(colorForValue(event.value, dataset.legend));
+  const color = rgbCss(colorForValue(event.value, dataset.value.legend));
+
+  const meta: string[] = [];
+  if (dataset.timeline != null) meta.push(formatRelative(event.time, now));
+  if (depth !== null) meta.push(`${depth.toFixed(0)} км`);
+  if (distance !== null) meta.push(formatDistance(distance));
 
   return (
     <div
@@ -26,15 +30,11 @@ export function HoverTooltip({ dataset, event, now, origin, x, y }: HoverTooltip
         <div className="flex items-center gap-2">
           <span className="size-2.5 rounded-full" style={{ background: color }} />
           <span className="font-mono text-sm text-fg tabular-nums">
-            {dataset.formatValue(event.value)}
+            {dataset.value.format(event.value)}
           </span>
         </div>
         <div className="mt-1 text-xs text-subtle">{event.label}</div>
-        <div className="mt-0.5 text-[11px] text-muted">
-          {formatRelative(event.time, now)}
-          {depth !== null && ` · ${depth.toFixed(0)} км`}
-          {distance !== null && ` · ${formatDistance(distance)}`}
-        </div>
+        {meta.length > 0 && <div className="mt-0.5 text-[11px] text-muted">{meta.join(" · ")}</div>}
       </div>
     </div>
   );

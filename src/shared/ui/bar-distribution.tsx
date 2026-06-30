@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 import { type PointerEvent, useState } from "react";
 
@@ -21,6 +22,7 @@ export function BarDistribution({
   height = 40,
   className,
 }: BarDistributionProps) {
+  const t = useT();
   const [hover, setHover] = useState<number | null>(null);
   if (bars.length === 0) return null;
 
@@ -54,9 +56,9 @@ export function BarDistribution({
         className="h-full w-full"
         preserveAspectRatio="none"
         role="img"
-        aria-label="Распределение по интервалам"
+        aria-label={t.charts.distribution}
       >
-        <title>Распределение по интервалам</title>
+        <title>{t.charts.distribution}</title>
         {items.map((item) => (
           <rect
             key={item.x}

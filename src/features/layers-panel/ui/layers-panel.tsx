@@ -1,14 +1,16 @@
-import { LAYER_GROUPS, type LayerGroup } from "@/entities/earthquakes";
+import type { LayerGroup } from "@/shared/geo";
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
+import { useUiStore } from "@/shared/model";
+import { useActiveDataset } from "@/shared/registry";
 import { Eye, EyeOff } from "lucide-react";
 
-interface LayersPanelProps {
-  hidden: Set<string>;
-  setHidden: (next: Set<string>) => void;
-  available: Set<string>;
-}
-
-export function LayersPanel({ hidden, setHidden, available }: LayersPanelProps) {
+export function LayersPanel() {
+  const t = useT();
+  const groups = useActiveDataset().layerGroups ?? [];
+  const hidden = useUiStore((state) => state.hiddenLayers);
+  const available = useUiStore((state) => state.availableLayers);
+  const setHidden = useUiStore((state) => state.setHiddenLayers);
   const toggle = (group: LayerGroup) => {
     const visible = group.layerIds.every((id) => !hidden.has(id));
     const next = new Set(hidden);
@@ -21,32 +23,35 @@ export function LayersPanel({ hidden, setHidden, available }: LayersPanelProps) 
 
   return (
     <ul className="flex flex-col gap-2.5">
-      {LAYER_GROUPS.filter((group) => available.has(group.id)).map((group) => {
-        const visible = group.layerIds.every((id) => !hidden.has(id));
-        return (
-          <li key={group.id}>
-            <button
-              type="button"
-              onClick={() => toggle(group)}
-              aria-pressed={visible}
-              className={cn(
-                "flex w-full items-start gap-2.5 text-left transition",
-                visible ? "text-fg" : "text-muted",
-              )}
-            >
-              {visible ? (
-                <Eye className="mt-0.5 size-4 shrink-0 text-accent" />
-              ) : (
-                <EyeOff className="mt-0.5 size-4 shrink-0" />
-              )}
-              <span className="min-w-0">
-                <span className="block text-xs font-medium">{group.label}</span>
-                <span className="block text-[11px] leading-snug text-muted">{group.desc}</span>
-              </span>
-            </button>
-          </li>
-        );
-      })}
+      {groups
+        .filter((group) => available.has(group.id))
+        .map((group) => {
+          const visible = group.layerIds.every((id) => !hidden.has(id));
+          const meta = t.layers[group.id as keyof typeof t.layers];
+          return (
+            <li key={group.id}>
+              <button
+                type="button"
+                onClick={() => toggle(group)}
+                aria-pressed={visible}
+                className={cn(
+                  "flex w-full items-start gap-2.5 text-left transition",
+                  visible ? "text-fg" : "text-muted",
+                )}
+              >
+                {visible ? (
+                  <Eye className="mt-0.5 size-4 shrink-0 text-accent" />
+                ) : (
+                  <EyeOff className="mt-0.5 size-4 shrink-0" />
+                )}
+                <span className="min-w-0">
+                  <span className="block text-xs font-medium">{meta?.label}</span>
+                  <span className="block text-[11px] leading-snug text-muted">{meta?.desc}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
     </ul>
   );
 }

@@ -30,7 +30,16 @@ export function useViewActions() {
     });
 
   return {
-    setDataset: (dataset: string) => update({ dataset, selected: undefined }),
+    setDataset: (dataset: string) =>
+      update({
+        dataset,
+        selected: undefined,
+        minValue: undefined,
+        window: undefined,
+        from: undefined,
+        to: undefined,
+        sort: undefined,
+      }),
     setPlace: (place: PlaceSelection | null) =>
       update(
         place

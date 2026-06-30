@@ -1,5 +1,6 @@
 import type { GeoEvent, StatPanel, StatsContext } from "@/shared/geo";
 import { haversineKm } from "@/shared/geo";
+import { useLocale } from "@/shared/i18n";
 import { formatCount, formatDistance, formatRelative } from "@/shared/lib";
 import { formatMagnitude } from "./scale";
 
@@ -84,20 +85,42 @@ function toneForMagnitude(magnitude: number): StatPanel["tone"] {
   return "default";
 }
 
+const STATS_I18N = {
+  ru: {
+    activity: "Активность",
+    events: "событий",
+    unit: "событ.",
+    strongest: "Сильнейшее событие",
+    magnitudes: "Распределение магнитуд",
+    significant: "значимых · M4.5+",
+    nearest: "Ближайшее к точке",
+  },
+  en: {
+    activity: "Activity",
+    events: "events",
+    unit: "ev.",
+    strongest: "Strongest event",
+    magnitudes: "Magnitude distribution",
+    significant: "significant · M4.5+",
+    nearest: "Nearest to point",
+  },
+} as const;
+
 export function buildEarthquakeStats(events: GeoEvent[], ctx: StatsContext): StatPanel[] {
   const { origin, sinceMs, untilMs } = ctx;
   const points = trendPoints(events, sinceMs, untilMs);
+  const l = STATS_I18N[useLocale.getState().locale];
 
   const panels: StatPanel[] = [
     {
       id: "activity",
-      title: `Активность · ${spanLabel(untilMs - sinceMs)}`,
+      title: `${l.activity} · ${spanLabel(untilMs - sinceMs)}`,
       value: formatCount(events.length),
-      caption: "событий",
+      caption: l.events,
       trend: {
         points,
         labels: trendLabels(sinceMs, untilMs),
-        unit: "событ.",
+        unit: l.unit,
         direction: trendDirection(points),
       },
     },
@@ -107,7 +130,7 @@ export function buildEarthquakeStats(events: GeoEvent[], ctx: StatsContext): Sta
   if (strongest) {
     panels.push({
       id: "strongest",
-      title: "Сильнейшее событие",
+      title: l.strongest,
       value: formatMagnitude(strongest.value),
       caption: strongest.label,
       eventId: strongest.id,
@@ -118,13 +141,13 @@ export function buildEarthquakeStats(events: GeoEvent[], ctx: StatsContext): Sta
   const significant = events.filter((event) => event.value >= 4.5).length;
   panels.push({
     id: "magnitudes",
-    title: "Распределение магнитуд",
+    title: l.magnitudes,
     value: formatCount(significant),
-    caption: "значимых · M4.5+",
+    caption: l.significant,
     distribution: {
       bars: magnitudeBars(events),
       labels: MAG_LABELS,
-      unit: "событ.",
+      unit: l.unit,
       activeIndex: strongest ? magnitudeBarIndex(strongest.value) : undefined,
     },
   });
@@ -134,7 +157,7 @@ export function buildEarthquakeStats(events: GeoEvent[], ctx: StatsContext): Sta
     if (nearest) {
       panels.push({
         id: "nearest",
-        title: "Ближайшее к точке",
+        title: l.nearest,
         value: formatDistance(nearest.distance),
         caption: nearest.event.label,
         eventId: nearest.event.id,

@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 import { useViewActions } from "@/shared/router";
 import { Spinner, Tooltip } from "@/shared/ui";
@@ -12,23 +13,24 @@ function requestPosition(): Promise<GeolocationPosition> {
 
 export function LocateButton() {
   const { setPlace } = useViewActions();
+  const t = useT();
 
   const [error, locate, pending] = useActionState<string | null>(async () => {
-    if (!navigator.geolocation) return "Геолокация недоступна";
+    if (!navigator.geolocation) return t.locate.unavailable;
     try {
       const position = await requestPosition();
       setPlace({
-        name: "Моё местоположение",
+        name: t.locate.myLocation,
         lat: position.coords.latitude,
         lon: position.coords.longitude,
       });
       return null;
     } catch {
-      return "Не удалось определить местоположение";
+      return t.locate.failed;
     }
   }, null);
 
-  const label = pending ? "Определяем…" : (error ?? "Найти меня");
+  const label = pending ? t.locate.locating : (error ?? t.locate.find);
 
   return (
     <form action={locate}>
@@ -36,7 +38,7 @@ export function LocateButton() {
         <button
           type="submit"
           disabled={pending}
-          aria-label="Найти меня"
+          aria-label={t.locate.find}
           className={cn(
             "flex size-9 items-center justify-center rounded-xl border border-line bg-surface-2 text-subtle transition hover:text-fg disabled:opacity-60",
             error && "text-critical",

@@ -1,13 +1,16 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { usePlaybackStore } from "@/features/timeline-replay";
 import {
+  ATMOSPHERE,
   DEFAULT_VIEW,
   FRESH_WINDOW_MS,
   LIVE_ANIM_WINDOW_MS,
   MAP_STYLE_URL,
   PLACE_VIEW_ZOOM,
+  PLATES_URL,
 } from "@/shared/config";
 import type { GeoDataset, GeoEvent, GeoRenderer, LonLat } from "@/shared/geo";
+import { useLocale } from "@/shared/i18n";
 import { formatClock, formatCoords, useIsMobile, useNow } from "@/shared/lib";
 import { useEffect, useRef, useState } from "react";
 import MapGL, { type MapRef, type ViewStateChangeEvent } from "react-map-gl/maplibre";
@@ -40,6 +43,10 @@ interface GlobeMap {
     layers?: Array<{ id: string; type: string; layout?: Record<string, unknown> }>;
   };
   setLayoutProperty: (id: string, name: string, value: unknown) => void;
+  setSky: (sky: unknown) => void;
+  addSource: (id: string, source: unknown) => void;
+  addLayer: (layer: unknown, beforeId?: string) => void;
+  getLayer: (id: string) => unknown;
   project: (lngLat: LonLat) => Screen;
   getZoom: () => number;
   once: (type: string, listener: () => void) => void;
@@ -47,16 +54,38 @@ interface GlobeMap {
   flyTo: (options: { center: LonLat; zoom?: number; duration?: number }) => void;
 }
 
-function localizeLabels(map: GlobeMap) {
+function localizeLabels(map: GlobeMap, locale: string) {
   for (const layer of map.getStyle().layers ?? []) {
     if (layer.type === "symbol" && layer.layout && "text-field" in layer.layout) {
       map.setLayoutProperty(layer.id, "text-field", [
         "coalesce",
-        ["get", "name:ru"],
+        ["get", `name:${locale}`],
         ["get", "name"],
       ]);
     }
   }
+}
+
+function firstSymbolLayerId(map: GlobeMap): string | undefined {
+  return map.getStyle().layers?.find((layer) => layer.type === "symbol")?.id;
+}
+
+function addPlateBoundaries(map: GlobeMap) {
+  if (map.getLayer("tectonic-plates")) return;
+  map.addSource("tectonic-plates", { type: "geojson", data: PLATES_URL });
+  map.addLayer(
+    {
+      id: "tectonic-plates",
+      type: "line",
+      source: "tectonic-plates",
+      paint: {
+        "line-color": "#e8a13c",
+        "line-opacity": 0.34,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.5, 3, 1.1, 6, 2],
+      },
+    },
+    firstSymbolLayerId(map),
+  );
 }
 
 function toGlobeMap(map: unknown): GlobeMap {
@@ -87,6 +116,7 @@ export function Globe({
 }: GlobeProps) {
   const mapRef = useRef<MapRef>(null);
   const isMobile = useIsMobile();
+  const locale = useLocale((state) => state.locale);
   const playheadMs = usePlaybackStore((state) => state.playheadMs);
   const [ready, setReady] = useState(false);
   const [renderer, setRenderer] = useState<GeoRenderer | null>(null);
@@ -109,6 +139,21 @@ export function Globe({
   const [center, setCenter] = useState<LonLat>([DEFAULT_VIEW.longitude, DEFAULT_VIEW.latitude]);
   const clock = useNow(1000);
   const [animNow, setAnimNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const map = rawMap(mapRef.current);
+    if (!map || !ready || !map.getLayer("tectonic-plates")) return;
+    map.setLayoutProperty(
+      "tectonic-plates",
+      "visibility",
+      hiddenLayers.has("tectonic-plates") ? "none" : "visible",
+    );
+  }, [hiddenLayers, ready]);
+
+  useEffect(() => {
+    const map = rawMap(mapRef.current);
+    if (map && ready) localizeLabels(map, locale);
+  }, [locale, ready]);
 
   useEffect(() => {
     if (!origin) return;
@@ -213,7 +258,9 @@ export function Globe({
         onLoad={(event) => {
           const map = toGlobeMap(event.target);
           map.setProjection({ type: "globe" });
-          localizeLabels(map);
+          map.setSky(ATMOSPHERE);
+          localizeLabels(map, locale);
+          addPlateBoundaries(map);
           map.once("render", () => setReady(true));
         }}
         onDragStart={() => setDragging(true)}

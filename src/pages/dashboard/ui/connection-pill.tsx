@@ -1,22 +1,28 @@
 import { useLiveStatus } from "@/features/live-feed";
+import { useT } from "@/shared/i18n";
+import { useActiveDataset } from "@/shared/registry";
 import { isCustomRange, isHistorical, useView } from "@/shared/router";
-import { ConnDot, connectionLabel } from "@/shared/ui";
+import { ConnDot } from "@/shared/ui";
 import { Archive } from "lucide-react";
 
 export function ConnectionPill() {
   const view = useView();
+  const t = useT();
+  const dataset = useActiveDataset();
   const { status, received } = useLiveStatus();
+
+  if (dataset.timeline == null) return null;
 
   if (isHistorical(view)) {
     const label = isCustomRange(view)
-      ? "диапазон дат"
+      ? t.connection.dateRange
       : view.window === "7d"
-        ? "7 дней"
-        : "30 дней";
+        ? t.connection.days7
+        : t.connection.days30;
     return (
       <span className="flex h-9 items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 text-xs text-subtle">
         <Archive className="size-3.5 text-muted" />
-        Архив · {label}
+        {t.connection.archive} · {label}
       </span>
     );
   }
@@ -24,7 +30,7 @@ export function ConnectionPill() {
   return (
     <span className="flex h-9 items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 text-xs">
       <ConnDot status={status} />
-      <span className="text-subtle">{connectionLabel(status)}</span>
+      <span className="text-subtle">{t.status[status]}</span>
       <span className="font-mono text-muted tabular-nums">{received}</span>
     </span>
   );

@@ -23,4 +23,8 @@ export function useT(): Dict {
   return DICTS[useLocale((state) => state.locale)];
 }
 
+export function dict(locale: Locale): Dict {
+  return DICTS[locale];
+}
+
 export type { Dict };

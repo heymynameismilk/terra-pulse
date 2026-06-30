@@ -1,25 +1,16 @@
+import { DatasetSwitch } from "@/features/dataset-switch";
 import { EventFilters } from "@/features/event-filters";
 import { LayersPanel } from "@/features/layers-panel";
 import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
+import { useUiStore } from "@/shared/model";
 import { CollapsibleSection, SidebarHandle } from "@/shared/ui";
 
-interface SidebarProps {
-  open: boolean;
-  onToggle: () => void;
-  hiddenLayers: Set<string>;
-  setHiddenLayers: (next: Set<string>) => void;
-  availableLayers: Set<string>;
-}
-
-export function Sidebar({
-  open,
-  onToggle,
-  hiddenLayers,
-  setHiddenLayers,
-  availableLayers,
-}: SidebarProps) {
+export function Sidebar() {
   const t = useT();
+  const open = useUiStore((state) => state.leftOpen);
+  const onToggle = useUiStore((state) => state.toggleLeft);
+  const hasLayers = useUiStore((state) => state.availableLayers.size > 0);
   return (
     <>
       {open && (
@@ -37,26 +28,26 @@ export function Sidebar({
         )}
       >
         <div className="flex h-full flex-col overflow-y-auto">
+          <CollapsibleSection title={t.sidebar.datasets}>
+            <DatasetSwitch />
+          </CollapsibleSection>
+
           <CollapsibleSection title={t.sidebar.filters}>
             <EventFilters />
           </CollapsibleSection>
 
-          {availableLayers.size > 0 && (
+          {hasLayers && (
             <CollapsibleSection title={t.sidebar.layers}>
-              <LayersPanel
-                hidden={hiddenLayers}
-                setHidden={setHiddenLayers}
-                available={availableLayers}
-              />
+              <LayersPanel />
             </CollapsibleSection>
           )}
 
           <div className="mt-auto px-4 py-4 text-[11px] leading-relaxed text-muted">
-            Источники: USGS · EMSC
+            {t.sidebar.sources}: USGS · EMSC
             <br />
-            Геокодинг: Open-Meteo
+            {t.sidebar.geocoding}: Open-Meteo
             <br />
-            Тайлы: CARTO · MapLibre
+            {t.sidebar.tiles}: CARTO · MapLibre
           </div>
         </div>
 

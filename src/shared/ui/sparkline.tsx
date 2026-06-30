@@ -1,3 +1,4 @@
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 import { type PointerEvent, useId, useState } from "react";
 
@@ -11,6 +12,7 @@ interface SparklineProps {
 
 export function Sparkline({ points, labels, unit, height = 46, className }: SparklineProps) {
   const gradientId = useId();
+  const t = useT();
   const [hover, setHover] = useState<number | null>(null);
   if (points.length < 2) return null;
 
@@ -45,9 +47,9 @@ export function Sparkline({ points, labels, unit, height = 46, className }: Spar
         className="h-full w-full"
         preserveAspectRatio="none"
         role="img"
-        aria-label="Динамика значений"
+        aria-label={t.charts.trend}
       >
-        <title>Динамика значений</title>
+        <title>{t.charts.trend}</title>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--color-accent)" stopOpacity={0.28} />

@@ -1,14 +1,13 @@
 import type { GeoDataset, GeoEvent, LonLat } from "@/shared/geo";
 import { useT } from "@/shared/i18n";
 import { cn, formatCount } from "@/shared/lib";
-import { type SortMode, useView, useViewActions } from "@/shared/router";
+import { useUiStore } from "@/shared/model";
 import { CollapsibleSection, SidebarHandle } from "@/shared/ui";
 import { EventList } from "@/widgets/event-list";
 import { Insights } from "@/widgets/insights";
+import { SortSelect } from "./sort-select";
 
 interface RightSidebarProps {
-  open: boolean;
-  onToggle: () => void;
   dataset: GeoDataset;
   visible: GeoEvent[];
   selectedId: string | null;
@@ -19,8 +18,6 @@ interface RightSidebarProps {
 }
 
 export function RightSidebar({
-  open,
-  onToggle,
   dataset,
   visible,
   selectedId,
@@ -29,27 +26,17 @@ export function RightSidebar({
   untilMs,
   onSelect,
 }: RightSidebarProps) {
-  const { sort } = useView();
-  const { setSort } = useViewActions();
   const t = useT();
+  const open = useUiStore((state) => state.rightOpen);
+  const onToggle = useUiStore((state) => state.toggleRight);
+  const temporal = dataset.timeline != null;
 
   const feedControls = (
     <div className="flex items-center gap-2">
       <span className="font-mono text-xs text-muted tabular-nums">
         {formatCount(visible.length)}
       </span>
-      <select
-        value={sort}
-        onChange={(event) => setSort(event.target.value as SortMode)}
-        className="rounded-md border border-line bg-surface-2 px-2 py-1 text-[11px] text-subtle outline-none transition hover:text-fg"
-        aria-label="Сортировка ленты"
-      >
-        <option value="newest">По времени</option>
-        <option value="strongest">По магнитуде</option>
-        <option value="nearest" disabled={!origin}>
-          По расстоянию
-        </option>
-      </select>
+      <SortSelect temporal={temporal} origin={origin} />
     </div>
   );
 
@@ -86,7 +73,11 @@ export function RightSidebar({
             />
           </CollapsibleSection>
 
-          <CollapsibleSection title={t.sidebar.feed} fill headerRight={feedControls}>
+          <CollapsibleSection
+            title={temporal ? t.sidebar.feed : t.sidebar.catalog}
+            fill
+            headerRight={feedControls}
+          >
             <EventList
               dataset={dataset}
               events={visible}

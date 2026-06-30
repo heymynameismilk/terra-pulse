@@ -9,6 +9,18 @@ export const ENDPOINTS = {
 
 export const MAP_STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 
+export const PLATES_URL = "/tectonic-plates.json";
+
+export const ATMOSPHERE = {
+  "sky-color": "#16243f",
+  "sky-horizon-blend": 0.6,
+  "horizon-color": "#274168",
+  "horizon-fog-blend": 0.6,
+  "fog-color": "#080d18",
+  "fog-ground-blend": 0.4,
+  "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.9, 4, 0.5, 7, 0],
+} as const;
+
 export const FRESH_WINDOW_MS = 15 * 60 * 1000;
 
 export const LIVE_ANIM_WINDOW_MS = 90_000;

@@ -1,1 +1,1 @@
-export { MagnitudeScale } from "./ui/magnitude-scale";
+export { ValueScale } from "./ui/value-scale";

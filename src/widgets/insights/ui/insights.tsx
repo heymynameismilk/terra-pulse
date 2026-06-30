@@ -1,4 +1,5 @@
 import type { GeoDataset, GeoEvent, LonLat } from "@/shared/geo";
+import { useLocale } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 import { ChartCard } from "./chart-card";
 import { MiniStat } from "./mini-stat";
@@ -13,6 +14,7 @@ interface InsightsProps {
 }
 
 export function Insights({ dataset, events, origin, sinceMs, untilMs, onSelect }: InsightsProps) {
+  useLocale((state) => state.locale);
   const panels = dataset.buildStats(events, { origin, sinceMs, untilMs });
   const charts = panels.filter((panel) => panel.trend || panel.distribution);
   const minis = panels.filter((panel) => !panel.trend && !panel.distribution);

@@ -85,20 +85,69 @@ export interface FeedHandlers {
   onStatus: (status: ConnectionStatus) => void;
 }
 
+export interface EventArticle {
+  title: string;
+  extract: string;
+  url: string;
+  thumbnail?: string;
+}
+
+export interface ValueAxis {
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  format: (value: number) => string;
+  classify?: (value: number) => string;
+  legend: LegendBand[];
+}
+
+export interface LayerGroup {
+  id: string;
+  layerIds: string[];
+}
+
+export interface DetailField {
+  label: string;
+  value: string;
+  hint?: string;
+}
+
+export interface DetailModel {
+  fields: DetailField[];
+  badges?: Array<{ text: string; tone?: "warning" | "critical" }>;
+  bearing?: number | null;
+}
+
+export interface TimelineCapability {
+  realtime?: boolean;
+}
+
+export interface LayerResolveContext {
+  events: GeoEvent[];
+  now: number;
+  selection: unknown;
+}
+
 export interface GeoDataset {
   id: string;
   title: string;
   subtitle: string;
   accent: string;
-  valueLabel: string;
-  formatValue: (value: number) => string;
-  classifyValue?: (value: number) => string;
-  legend: LegendBand[];
-  realtime: boolean;
+  value: ValueAxis;
+  timeline?: TimelineCapability;
+  layerGroups?: LayerGroup[];
+  resolveLayers?: (ctx: LayerResolveContext) => string[];
   loadBackfill: (params: BackfillParams) => Promise<GeoEvent[]>;
   subscribe?: (handlers: FeedHandlers) => () => void;
   buildStats: (events: GeoEvent[], ctx: StatsContext) => StatPanel[];
+  buildDetail?: (event: GeoEvent) => DetailModel;
   loadSelection?: (event: GeoEvent, signal?: AbortSignal) => Promise<unknown>;
+  loadArticle?: (
+    event: GeoEvent,
+    locale: string,
+    signal?: AbortSignal,
+  ) => Promise<EventArticle | null>;
   buildReplaySequence?: (main: GeoEvent, events: GeoEvent[]) => GeoEvent[];
   loadRenderer?: () => Promise<GeoRenderer>;
 }

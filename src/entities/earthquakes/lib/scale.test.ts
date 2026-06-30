@@ -18,7 +18,7 @@ describe("formatMagnitude", () => {
 });
 
 describe("magnitudeClass", () => {
-  it("maps magnitude to a class label", () => {
+  it("maps magnitude to a localized class (default ru)", () => {
     expect(magnitudeClass(1)).toBe("микро");
     expect(magnitudeClass(6.5)).toBe("сильное");
   });

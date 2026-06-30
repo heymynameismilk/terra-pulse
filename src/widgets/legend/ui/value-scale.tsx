@@ -1,15 +1,17 @@
 import type { GeoDataset } from "@/shared/geo";
 import { rgbCss } from "@/shared/geo";
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 
-export function MagnitudeScale({
+export function ValueScale({
   dataset,
   className,
 }: {
   dataset: GeoDataset;
   className?: string;
 }) {
-  const bands = dataset.legend;
+  const t = useT();
+  const bands = dataset.value.legend;
   const minFrom = Math.min(...bands.map((band) => band.from));
   const ticks = bands.filter((band) => band.from > minFrom);
   const lo = ticks[0]?.from ?? minFrom;
@@ -31,7 +33,7 @@ export function MagnitudeScale({
       )}
     >
       <div className="mb-1 text-[10px] uppercase tracking-wide text-muted">
-        {dataset.valueLabel}
+        {t.value[dataset.value.label as keyof typeof t.value] ?? dataset.value.label}
       </div>
       <div className="h-1.5 w-full rounded-full" style={{ background: gradient }} />
       <div className="mt-1 flex justify-between font-mono text-[10px] text-muted">
